@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vet Paw House — Vet Knowledge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- NAVBAR (same as home.html) -->
+  <nav class="navbar">
+    <a href="home.html" class="nav-logo">🐾 Vet Paw House</a>
+    <ul class="nav-links">
+      <li><a href="home.html"><span class="nav-text">Home</span></a></li>
+      <li><a href="series.html"><span class="nav-text">Series</span></a></li>
+      <li><a href="vetknowledge.html" class="active"><span class="nav-text">Vet Knowledge</span></a></li>
+      <li><a href="about.html"><span class="nav-text">About</span></a></li>
+      <li class="nav-register"><a href="index.html" class="nav-cta">Register</a></li>
+    </ul>
+    <button class="nav-dots" id="navDots" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span><span></span></button>
+    <div class="nav-menu" id="navMenu" aria-label="Site menu"></div>
+  </nav>
+
+  <section class="vk-section">
+    <div class="sec-head">
+      <h1>Vet Knowledge</h1>
+    </div>
+
+    <div class="vk-tabs" role="tablist">
+      <button class="vk-tab" role="tab" data-target="surgery" aria-selected="true"><span class="vk-ico">🩺</span><span class="vk-name">Vet Surgery</span></button>
+      <button class="vk-tab" role="tab" data-target="medicine" aria-selected="false"><span class="vk-ico">💊</span><span class="vk-name">Vet Medicine</span></button>
+      <button class="vk-tab" role="tab" data-target="gynaecology" aria-selected="false"><span class="vk-ico">🐕</span><span class="vk-name">Vet Gynaecology</span></button>
+      <button class="vk-tab" role="tab" data-target="care" aria-selected="false"><span class="vk-ico">🐾</span><span class="vk-name">General Pet Care</span></button>
+    </div>
+
+    <div class="vk-panel show" id="surgery" role="tabpanel"><div class="vk-gallery" data-gallery="surgery"></div></div>
+
+    <div class="vk-panel" id="medicine" role="tabpanel"><div class="vk-gallery" data-gallery="medicine"></div></div>
+
+    <div class="vk-panel" id="gynaecology" role="tabpanel"><div class="vk-gallery" data-gallery="gynaecology"></div></div>
+
+    <div class="vk-panel" id="care" role="tabpanel"><div class="vk-gallery" data-gallery="care"></div></div>
+
+  </section>
+
+  <div class="vk-lightbox" id="vkLightbox"><img alt=""></div>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> Vet Paw House. All rights reserved.</p>
+    <p class="footer-links"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="home.html">Home</a></p>
+  </footer>
+
+<script>
+  /* ===== BACKGROUND (light version of the home page animation) ===== */
+  (function () {
+    const c = document.getElementById('bg-canvas'), x = c.getContext('2d');
+    function dark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+    function draw(){
+      c.width = innerWidth; c.height = innerHeight;
+      x.fillStyle = dark() ? '#0d0f14' : '#f6f1e7'; x.fillRect(0,0,c.width,c.height);
+      [[.3,.4,320,'244,162,77'],[.72,.62,250,'201,111,208'],[.52,.22,190,'100,160,255']].forEach(([fx,fy,r,col])=>{
+        const g = x.createRadialGradient(c.width*fx,c.height*fy,0,c.width*fx,c.height*fy,r);
+        g.addColorStop(0,'rgba('+col+','+(dark()?.08:.12)+')'); g.addColorStop(1,'rgba('+col+',0)');
+        x.fillStyle = g; x.fillRect(0,0,c.width,c.height);
+      });
+    }
+    draw();
+    addEventListener('resize', draw);
+    new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  })();
+
+  /* ===== MOBILE NAV — 3-dots menu (same as home.html) ===== */
+  (function () {
+    const nav = document.querySelector('.navbar'), dots = document.getElementById('navDots'), menu = document.getElementById('navMenu');
+    document.querySelectorAll('.nav-links li:not(.nav-register) a').forEach(a => menu.appendChild(a.cloneNode(true)));
+    function setOpen(o){ nav.classList.toggle('menu-open', o); dots.setAttribute('aria-expanded', String(o)); dots.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); }
+    dots.addEventListener('click', e => { e.stopPropagation(); setOpen(!nav.classList.contains('menu-open')); });
+    menu.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('click', e => { if (!nav.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    addEventListener('resize', () => { if (innerWidth > 767) setOpen(false); });
+  })();
+
+  /* ===== 4-PORTION TABS (supports links like vet-knowledge.html#gynaecology) ===== */
+  (function () {
+    const tabs = document.querySelectorAll('.vk-tab'), panels = document.querySelectorAll('.vk-panel');
+    function show(id){
+      if (!document.getElementById(id)) id = 'surgery';
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.target === id)));
+      panels.forEach(p => p.classList.toggle('show', p.id === id));
+    }
+    tabs.forEach(t => t.addEventListener('click', () => { show(t.dataset.target); history.replaceState(null,'','#'+t.dataset.target); }));
+    show(location.hash.slice(1) || 'surgery');
+  })();
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<script type="module">
+  import { app } from "./firebase.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, collection, addDoc, deleteDoc, getDocs, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const auth = getAuth(app), db = getFirestore(app);
+  const COL = "vetKnowledge";                     // Firestore collection that holds the pictures
+  const SECTIONS = ["surgery", "medicine", "gynaecology", "care"];
+  let isAdmin = false;
+  let items = [];                                  // [{id, section, image}]
+
+  /* ---------- lightbox ---------- */
+  const box = document.getElementById("vkLightbox"), big = box.querySelector("img");
+  box.addEventListener("click", () => box.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") box.classList.remove("open"); });
+
+  /* ---------- draw galleries ---------- */
+  function render() {
+    SECTIONS.forEach(sec => {
+      const g = document.querySelector('[data-gallery="' + sec + '"]');
+      g.innerHTML = "";
+      const list = items.filter(i => i.section === sec);
+      if (!list.length) { g.innerHTML = '<div class="vk-empty">No pictures yet</div>'; return; }
+      list.forEach(it => {
+        const wrap = document.createElement("div"); wrap.className = "vk-item";
+        const img = document.createElement("img");
+        img.src = it.image; img.alt = ""; img.loading = "lazy";
+        img.addEventListener("click", () => { big.src = it.image; box.classList.add("open"); });
+        wrap.appendChild(img);
+        if (isAdmin) {
+          const del = document.createElement("button");
+          del.className = "vk-del"; del.type = "button"; del.setAttribute("aria-label", "Delete picture"); del.textContent = "×";
+          del.addEventListener("click", async e => {
+            e.stopPropagation();
+            if (!confirm("Delete this picture?")) return;
+            try { await deleteDoc(doc(db, COL, it.id)); items = items.filter(x => x.id !== it.id); render(); }
+            catch (err) { console.error(err); alert("Couldn't delete. Check your Firestore rules."); }
+          });
+          wrap.appendChild(del);
+        }
+        g.appendChild(wrap);
+      });
+    });
+  }
+
+  async function load() {
+    try {
+      const snap = await getDocs(query(collection(db, COL), orderBy("createdAt", "asc")));
+      items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (err) { console.error("Load failed:", err); items = []; }
+    render();
+  }
+
+  /* ---------- shrink a photo so it fits in one Firestore document (<1 MB) ---------- */
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let maxW = 1400, q = 0.8, out = "";
+        for (let i = 0; i < 6; i++) {
+          const sc = Math.min(1, maxW / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", q);
+          if (out.length < 850000) return resolve(out);
+          maxW *= 0.8; q = Math.max(0.5, q - 0.08);
+        }
+        reject(new Error("Image too large"));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Not an image")); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- admin-only upload bar (never created for visitors) ---------- */
+  function addAdminBars() {
+    SECTIONS.forEach(sec => {
+      const panel = document.getElementById(sec);
+      if (panel.querySelector(".vk-admin-bar")) return;
+      const bar = document.createElement("div"); bar.className = "vk-admin-bar";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "vk-add"; btn.textContent = "＋ Add pictures";
+      const status = document.createElement("span"); status.className = "vk-status";
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/*"; input.multiple = true; input.hidden = true;
+      btn.addEventListener("click", () => input.click());
+      input.addEventListener("change", async () => {
+        const files = [...input.files]; input.value = "";
+        let done = 0;
+        for (const f of files) {
+          status.textContent = "Uploading " + (done + 1) + " of " + files.length + "...";
+          try {
+            const image = await compress(f);
+            const ref = await addDoc(collection(db, COL), { section: sec, image, createdAt: serverTimestamp() });
+            items.push({ id: ref.id, section: sec, image }); done++;
+          } catch (err) {
+            console.error(err);
+            status.textContent = "Couldn't upload " + f.name + ". Check you're signed in as admin and your Firestore rules.";
+            render(); return;
+          }
+        }
+        status.textContent = done + " picture" + (done === 1 ? "" : "s") + " added";
+        render(); setTimeout(() => { status.textContent = ""; }, 3000);
+      });
+      bar.append(btn, status, input);
+      panel.insertBefore(bar, panel.firstChild);
+    });
+  }
+
+  /* ---------- who is viewing? ---------- */
+  onAuthStateChanged(auth, async user => {
+    isAdmin = false;
+    if (user) {
+      try { const u = await getDoc(doc(db, "users", user.uid)); isAdmin = u.exists() && u.data().role === "admin"; }
+      catch (err) { console.error(err); }
+    }
+    if (isAdmin) addAdminBars();
+    else document.querySelectorAll(".vk-admin-bar").forEach(b => b.remove());
+    render();
+  });
+
+  load();
+</script>
+</body>
+</html>
