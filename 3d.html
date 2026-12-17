@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bovine Gynecology Palpation – Open vs Pregnant (~60 days)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#0f131a;color:#e2e8f0;overflow:hidden}
+#stage{position:fixed;inset:0}
+.panel{position:absolute;background:rgba(18,24,36,.92);backdrop-filter:blur(8px);border:1px solid rgba(100,150,255,.25);border-radius:10px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.5);z-index:10}
+#side{top:12px;left:12px;width:270px;max-height:calc(100vh - 90px);overflow-y:auto}
+#cap{top:12px;right:12px;width:400px;max-height:calc(100vh - 90px);overflow-y:auto}
+h1{font-size:1.02rem;color:#60a5fa;margin-bottom:2px}
+.sub{font-size:.74rem;color:#94a3b8;margin-bottom:8px}
+h3{font-size:.76rem;letter-spacing:.4px;text-transform:uppercase;color:#38bdf8;margin:10px 0 6px}
+select,button{font:inherit;color:#f1f5f9;background:#1e293b;border:1px solid #475569;border-radius:6px;padding:6px 9px;font-size:.84rem;cursor:pointer}
+select{width:100%}
+button:hover,select:hover{border-color:#38bdf8}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+#steps{display:flex;flex-direction:column;gap:4px}
+#steps button{text-align:left;font-size:.79rem;padding:5px 8px}
+#steps button.on{background:#0c4a6e;border-color:#38bdf8}
+.tg{display:flex;gap:8px;align-items:center;font-size:.82rem;margin-bottom:4px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1}.tabs button.on{background:#0c4a6e;border-color:#38bdf8}
+.pane{display:none}.pane.on{display:block}
+#st{color:#fbbf24;font-size:1rem;margin-bottom:6px}
+#sd{font-size:.85rem;line-height:1.45;color:#cbd5e1}
+.say{font-size:.82rem;line-height:1.45;color:#cbd5e1}
+.sb{margin-top:10px;background:rgba(56,189,248,.08);border-left:3px solid #38bdf8;border-radius:6px;padding:8px}
+.sb .rn,.row .rn{font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;color:#38bdf8}
+.code{display:block;color:#f8fafc;font-size:.86rem;margin:2px 0}
+.sp{padding:0 5px;font-size:.78rem;margin-left:4px}
+#finding{margin-top:10px;font-size:.8rem;line-height:1.45;color:#a7f3d0;background:rgba(16,185,129,.1);border-left:3px solid #10b981;border-radius:6px;padding:8px}
+.dia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dia div{border:1px solid #334155;border-radius:8px;padding:6px;font-size:.7rem;color:#94a3b8;text-align:center}
+.dia div.on{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.dia b{display:block;color:#e2e8f0;font-size:.76rem}
+.dia svg{width:100%;height:auto}
+.row{border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer}
+.row.on{border-color:#fbbf24;background:rgba(251,191,36,.08)}
+.cs{margin-top:4px}.cs .tag{font-size:.65rem;padding:1px 6px;border-radius:8px;margin-right:6px}
+.cs.open .tag{background:#1d4f7a}.cs.preg .tag{background:#8a3250}
+.prac .row:not(.rev) .code,.prac .row:not(.rev) .say{filter:blur(6px)}
+.leg{font-size:.76rem;line-height:1.6;color:#94a3b8;margin-top:8px}.leg b{color:#e2e8f0}
+#qq{font-size:.9rem;line-height:1.4;margin-bottom:8px}
+#qo button{display:block;width:100%;text-align:left;margin-bottom:6px}
+#qo button.ok{background:#14532d;border-color:#22c55e}#qo button.no{background:#7f1d1d;border-color:#ef4444}
+#bar{bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(980px,calc(100vw - 24px))}
+#scrub{flex:1;min-width:160px;accent-color:#38bdf8}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.lbl{position:absolute;left:0;top:0;font-size:.72rem;color:#f8fafc;background:rgba(15,23,42,.8);border:1px solid rgba(56,189,248,.45);border-radius:4px;padding:1px 6px;white-space:nowrap}
+@media(max-width:900px){#side{width:auto;right:12px;max-height:none}#steps,#side .hs{display:none}#cap{top:auto;bottom:76px;left:12px;right:12px;width:auto;max-height:42vh}#bar{bottom:8px}}
+</style>
+</head>
+<body>
+<div id="stage"></div><div id="labels"></div>
+
+<aside id="side" class="panel">
+  <h1>🐄 Palpation Case Lab</h1>
+  <p class="sub">Cow &amp; buffalo gynecology · cutaway side view. Drag to orbit.</p>
+  <h3>Case</h3>
+  <select id="case"><option value="open">1. Non-pregnant (open) tract</option><option value="preg">2. Pregnant (~60 days)</option></select>
+  <h3>Layers</h3>
+  <label class="tg"><input type="checkbox" id="l-skin" checked> Body outline</label>
+  <label class="tg"><input type="checkbox" id="l-bone" checked> Pelvis &amp; spine</label>
+  <label class="tg"><input type="checkbox" id="l-rect" checked> Rectal wall</label>
+  <label class="tg"><input type="checkbox" id="l-lbl" checked> Labels</label>
+  <h3 class="hs">Procedure steps</h3>
+  <div id="steps"></div>
+</aside>
+
+<section id="cap" class="panel">
+  <div class="tabs"><button data-t="step" class="on">Step</button><button data-t="sheet">Case sheet</button><button data-t="quiz">Quiz</button></div>
+
+  <div class="pane on" id="p-step">
+    <h2 id="st"></h2><p id="sd"></p>
+    <div class="sb" id="saybox"></div>
+    <div id="finding"></div>
+  </div>
+
+  <div class="pane" id="p-sheet">
+    <div class="dia" id="dia"></div>
+    <label class="tg"><input type="checkbox" id="cmp"> Compare both cases</label>
+    <label class="tg"><input type="checkbox" id="prac"> Practice mode (blur answers, click a row to reveal)</label>
+    <div id="sheet"></div>
+    <div class="leg" id="leg"></div>
+  </div>
+
+  <div class="pane" id="p-quiz">
+    <p style="font-size:.78rem;color:#94a3b8;margin-bottom:6px">Score: <b id="qs">0 / 0</b></p>
+    <div id="qq"></div><div id="qo"></div>
+    <button id="qn" style="display:none">Next question →</button>
+  </div>
+</section>
+
+<div id="bar" class="panel">
+  <button id="prev" title="Previous step">⏮</button><button id="play" title="Play / pause">▶</button><button id="next" title="Next step">⏭</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
+  <select id="spd" style="width:auto"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option></select>
+  <button id="snd" title="Narration on / off" aria-pressed="true">🔊 Sound</button>
+  <button data-v="side">Side</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="close">Close-up</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f131a);
+const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100); cam.position.set(1.5,2.2,10.5);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(innerWidth,innerHeight); $('stage').appendChild(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement); ctl.enableDamping=true; ctl.target.set(.3,.1,0); ctl.minDistance=3; ctl.maxDistance=25;
+scene.add(new THREE.HemisphereLight(0xdde8ff,0x222233,.95));
+const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(4,8,6); scene.add(dl);
+const grid=new THREE.GridHelper(20,20,0x334155,0x1e293b); grid.position.y=-3.2; scene.add(grid);
+const mat=(c,o=1,r=.45)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05,transparent:o<1,opacity:o,side:o<1?THREE.DoubleSide:THREE.FrontSide,depthWrite:o>=1});
+const mesh=(g,m)=>new THREE.Mesh(g,m);
+const tube=(pts,r,m,closed=false,seg=48)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed),seg,r,14,closed),m);
+const line=(a,b,r,m)=>mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),2,r,14),m);
+
+/* ---------- Anatomy (x = caudal→cranial, y = up, z = cow's right) ---------- */
+const skin=new THREE.Group(), bones=new THREE.Group(); scene.add(skin,bones);
+const bodyM=mesh(new THREE.SphereGeometry(1,40,28),mat(0x9db4d6,.07)); bodyM.scale.set(6.5,2.6,2.3); bodyM.position.set(3.2,.2,0);
+skin.add(bodyM, tube([V(-3.1,1.6,0),V(-3.9,.4,0),V(-4.1,-1.6,0)],.08,mat(0x64748b)));
+const boneM=mat(0xe8e2d0,.9,.6);
+bones.add(tube([V(-3.3,1.5,0),V(-2.2,1.95,0),V(0,2.05,0),V(3,2.05,0),V(8,2.05,0)],.17,boneM));
+const rp=(x,cy,ry,rz,a)=>V(x,cy+ry*Math.sin(a),rz*Math.cos(a));
+const ring=(x,cy,ry,rz,r)=>{const p=[];for(let i=0;i<36;i++)p.push(rp(x,cy,ry,rz,i/36*6.2832));return tube(p,r,boneM,true,72)};
+const R1=[1,.35,1.55,1.4], R2=[-1.7,.25,1.3,1.05];
+bones.add(ring(...R1,.13),ring(...R2,.11));
+for(let i=0;i<4;i++){const a=i*Math.PI/2;bones.add(line(rp(...R1,a),rp(...R2,a),.1,boneM))}
+
+const rect=tube([V(-3.3,.72,0),V(-2,.72,0),V(0,.72,0),V(2,.72,0),V(3.6,.68,0),V(4.8,.62,0)],.58,mat(0xf472b6,.26,.3),false,60);
+const anus=mesh(new THREE.TorusGeometry(.56,.1,10,28),mat(0xb45a6a)); anus.rotation.y=Math.PI/2; anus.position.set(-3.3,.72,0);
+scene.add(rect,anus);
+const pellets=[]; for(let i=0;i<14;i++){const p=mesh(new THREE.SphereGeometry(.13+Math.random()*.05,10,8),mat(0x6b4a2b,1,.8)); p.userData={x:-1.6+i*.45,z:(Math.random()-.5)*.5,y:.3+Math.random()*.08}; scene.add(p); pellets.push(p)}
+
+const tract=new THREE.Group(); scene.add(tract);
+const uMats=[], um=c=>{const m=mat(c,1,.38); uMats.push(m); return m};
+const vag=line(V(-2.7,-.1,0),V(.25,-.13,0),.3,mat(0xd0607f,1,.4));
+const vulva=mesh(new THREE.SphereGeometry(.3,16,12),vag.material); vulva.position.set(-2.7,-.1,0);
+const cerv=line(V(.25,-.13,0),V(1.1,-.15,0),.34,mat(0xc0386a,1,.4));
+const cervParts=[cerv]; [.45,.7,.95].forEach(x=>{const t=mesh(new THREE.TorusGeometry(.34,.05,8,24),cerv.material.clone()); t.rotation.y=Math.PI/2; t.position.set(x,-.14,0); cervParts.push(t)});
+const body=line(V(1.1,-.15,0),V(1.8,-.18,0),.3,um(0xf0a1c0));
+const hornPts=(s,dx=0,dy=0)=>[[1.8,-.2,0],[2.2,-.12,.3],[2.6,-.08,.5],[2.95,-.2,.75],[2.9,-.38,.95],[2.55,-.4,.9]].map((p,i)=>V(p[0]+dx*i/5,p[1]+dy*i/5,p[2]*s));
+const hornG=(s,r,dx,dy)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hornPts(s,dx,dy)),48,r,16);
+const rH=mesh(hornG(1,.24),um(0xf0a1c0)), lH=mesh(hornG(-1,.26),um(0xf0a1c0));
+const bladder=mesh(new THREE.SphereGeometry(.38,20,14),mat(0xf2d27a,.92,.5)); bladder.scale.set(1.1,.8,.9); bladder.position.set(-.9,-.85,0);
+const ovMesh=()=>{const o=mesh(new THREE.SphereGeometry(1,24,18),mat(0xf4c45e,1,.45)); o.scale.set(.32,.22,.25); return o};
+const oR=new THREE.Group(), oL=new THREE.Group(); oR.add(ovMesh()); oL.add(ovMesh());
+// fetus (~60 days) inside an amniotic vesicle
+const fet=new THREE.Group(), fm=mat(0xf5b8a8,1,.5);
+const fb=mesh(new THREE.SphereGeometry(1,16,12),fm); fb.scale.set(.15,.1,.1);
+const fh=mesh(new THREE.SphereGeometry(.09,14,10),fm); fh.position.set(.17,.04,0);
+const ft=mesh(new THREE.SphereGeometry(.04,8,6),fm); ft.position.set(-.17,-.02,0);
+const amn=mesh(new THREE.SphereGeometry(.3,20,16),mat(0x93c5fd,.3,.1));
+fet.add(fb,fh,ft,amn); fet.visible=false;
+tract.add(vag,vulva,...cervParts,body,rH,lH,bladder,oR,oL,fet);
+
+function ovStruct(g,kind){
+  while(g.children.length>1){const o=g.children[1]; g.remove(o); o.geometry.dispose(); o.material.dispose()}
+  const add=(r,c,o,y)=>{const m=mesh(new THREE.SphereGeometry(r,16,12),mat(c,o,.45)); m.position.set(0,y,.05); g.add(m)};
+  if(kind==='cl2')add(.13,0xc99a5b,1,.1);        // regressing CL (small, dull)
+  if(kind==='cl3')add(.24,0xf0b429,1,.13);       // persistent CL of pregnancy (large, bright crown)
+  if(kind==='fol')add(.11,0x7dd3fc,.85,.16);     // small follicle (F8)
+}
+const CASES={
+  open:{col:0xf0a1c0,sx:0,sy:0,r:.24,dx:0,dy:0,ra:[0,0,0],oR:[2.3,-.25,1.05],R:'cl2',L:'fol',preg:false,
+    find:'<b>Normal cyclic tract:</b> pelvic cervix, symmetrical coiled empty horns with normal tone, no membrane slip, small follicle on the left ovary and a regressing CL on the right.'},
+  preg:{col:0xe879a8,sx:.45,sy:-.1,r:.4,dx:.25,dy:-.3,ra:[.1,-.2,.15],oR:[2.4,-.35,1.4],R:'cl3',L:'',preg:true,
+    find:'<b>Pregnant ~60 d:</b> cervix pulled to the pelvic brim, right horn enlarged, thin-walled and fluid-filled (fetus visible through the wall), slip +, large persistent CL3 on the right ovary.'}
+};
+const A={anus:V(-4.4,.8,0),inn:V(-2.4,.72,0),mid:V(-.4,.72,0),cervix:V(),body:V(),rhorn:V(),lhorn:V(),rovary:V(),lovary:V()};
+let cur='open';
+function setCase(k){
+  cur=k; const c=CASES[k]; uMats.forEach(m=>m.color.setHex(c.col));
+  tract.position.set(c.sx,-.15+c.sy,0);
+  vag.geometry.dispose(); vag.geometry=new THREE.TubeGeometry(new THREE.LineCurve3(V(-2.7-c.sx,-.1-c.sy,0),V(.25,-.13,0)),2,.3,14); vulva.position.set(-2.7-c.sx,-.1-c.sy,0);
+  rH.geometry.dispose(); rH.geometry=hornG(1,c.r,c.dx,c.dy);
+  const m=rH.material; m.transparent=c.preg; m.opacity=c.preg?.45:1; m.depthWrite=!c.preg; m.side=c.preg?THREE.DoubleSide:THREE.FrontSide; m.needsUpdate=true;
+  fet.visible=c.preg; if(c.preg)fet.position.copy(new THREE.CatmullRomCurve3(hornPts(1,c.dx,c.dy)).getPoint(.55));
+  oR.position.set(...c.oR); oL.position.set(2.3,-.25,-1.05); ovStruct(oR,c.R); ovStruct(oL,c.L);
+  const sh=V(c.sx,c.sy,0);
+  A.cervix.set(.6,.12,0).add(sh); A.body.set(1.5,.1,0).add(sh); A.lhorn.set(2.5,0,-.5).add(sh);
+  A.rhorn.set(2.5+c.ra[0],c.ra[1],.5+c.ra[2]).add(sh);
+  A.rovary.copy(oR.position).add(V(c.sx,-.15+c.sy+.2,0)); A.lovary.copy(oL.position).add(V(c.sx,-.15+c.sy+.2,0));
+  $('finding').innerHTML=c.find; $('case').value=k;
+  renderSheet(); renderDia(); fillSay(); if(playing)narrate(curStep);
+}
+const ORG={cervix:cervParts,body:[body],rhorn:[rH,fet],lhorn:[lH],rovary:[oR],lovary:[oL]};
+
+/* ---------- Articulated hand + sleeve ---------- */
+const glove=mat(0xf28c2e,1,.35), sleeve=mat(0xf28c2e,.82,.35);
+const hand=new THREE.Group(); hand.rotation.order='YZX'; scene.add(hand);
+const palm=mesh(new THREE.BoxGeometry(.5,.15,.4),glove); palm.position.x=.25; hand.add(palm);
+function chain(lens,r,pos){
+  const root=new THREE.Group(); root.position.copy(pos); let par=root; const js=[root];
+  lens.forEach((l,i)=>{
+    const g=new THREE.CylinderGeometry(r,r,l,10); g.rotateZ(-Math.PI/2); g.translate(l/2,0,0);
+    const s=mesh(new THREE.SphereGeometry(r,10,8),glove); s.position.x=l; par.add(mesh(g,glove),s);
+    if(i<lens.length-1){const j=new THREE.Group(); j.position.x=l; par.add(j); par=j; js.push(j)}
+  });
+  hand.add(root); return js;
+}
+const fingers=[-.15,-.05,.05,.15].map((z,i)=>chain([.24,.18,.13].map(l=>l*[.95,1,.95,.85][i]),.055,V(.5,0,z)));
+const thumb=chain([.2,.16],.065,V(.12,-.02,-.22));
+const arm=mesh(new THREE.CylinderGeometry(.27,.3,1,20),sleeve), wristB=mesh(new THREE.SphereGeometry(.27,16,12),sleeve);
+scene.add(arm); hand.add(wristB);
+const SHOULDER=V(-7.5,.9,0), UP=V(0,1,0), tmp=V();
+function setCurl(c){fingers.forEach(f=>f.forEach((j,i)=>j.rotation.z=-c*[1.1,1.25,.9][i])); thumb[0].rotation.y=.45-c*.8; thumb[1].rotation.y=-c*.5}
+
+/* ---------- Case-sheet content (from the clinical comparison sheet) ---------- */
+const ROWS=[
+ ['Reason & History',
+  {c:'Routine PD check (60d post-AI) / Heat check',s:'“Animal presented for routine pregnancy diagnosis at 60 days post-AI; no outward signs of heat.”'},
+  {c:'Routine Pregnancy Diagnosis (60d post-AI)',s:'“Routine pregnancy examination 60 days post-AI; no estrus observed since insemination.”'}],
+ ['Cervix (Cx)',
+  {c:'Cx: P, FM, N (3-4 rings)',s:'“Cervix is pelvic in position, firm, cartilaginous, and freely movable on the pelvic floor.”'},
+  {c:'Cx: B (At Brim), Firm, Closed, Pulled cranially',s:'“Cervix is closed, firm, and pulled cranially toward the pelvic brim by the heavy gravid uterus.”'}],
+ ['Uterine Body & Horns (Ut)',
+  {c:'Ut: P, Ret, Sym, Empty, Tone +',s:'“Uterus is pelvic and retractable; both horns are symmetrical, coiled, and empty with normal resting tone.”'},
+  {c:'Ut: B/Ab, Asym (RH > LH), Fluid-filled, Thin-walled',s:'“Uterus shows marked asymmetry; right horn is significantly enlarged, thin-walled, fluctuating with fluid, and dipping cranially.”'}],
+ ['Cardinal Pregnancy Signs',
+  {c:'Membrane Slip: Negative (-) | Fluid: None',s:'“No fluid fluctuation, no amniotic vesicle, and no fetal membrane slip detected.”'},
+  {c:'Slip: Positive (+), Amniotic Vesicle +, Fetal bulge +',s:'“Positive double-wall fetal membrane slip in the right horn; turgid amniotic vesicle and early fetus palpated.”'}],
+ ['Ovaries (LO / RO)',
+  {c:'LO: N, F8 | RO: N, CL2 (Free)',s:'“Both ovaries are cyclic and movable; small follicle on left, regressing corpus luteum on right.”'},
+  {c:'LO: N, Smooth | RO: N, CL3 (Persistent, Ipsilateral)',s:'“A large, firm persistent corpus luteum of pregnancy (CL3) is prominent on the right ovary, ipsilateral to the gravid horn.”'}],
+ ['Final Diagnosis & Advice',
+  {c:'Diagnosis: Non-Pregnant (Open), Normal Cyclic Tract — NAD',s:'“Animal is non-pregnant (open) with a normal cyclic tract. Advise heat watch in 5–7 days for re-breeding/AI.”'},
+  {c:'Diagnosis: Positive Pregnancy (~60 Days / 2 Months Gestation)',s:'“Animal is positively pregnant at approximately 60 days gestation. Handle gently; reconfirm at 90 days; ensure proper gestation nutrition.”'}]
+];
+const LEG=[['P','Pelvic'],['B','At Pelvic Brim'],['Ab','Abdominal'],['FM','Freely Movable'],['Ret','Retractable'],['Sym','Symmetrical'],['Asym','Asymmetrical'],['RH / LH','Right / Left Horn'],['Slip +','Fetal Membrane Slip Positive'],['CL3','Corpus Luteum (Stage 3 / Pregnancy)'],['NAD','No Abnormality Detected'],['Cx','Cervix'],['Ut','Uterus'],['LO / RO','Left / Right Ovary'],['N','Normal'],['PD','Pregnancy Diagnosis'],['AI','Artificial Insemination']];
+$('leg').innerHTML='<b>Shorthand legend</b><br>'+LEG.map(l=>`<b>${l[0]}</b> = ${l[1]}`).join(' &nbsp;|&nbsp; ');
+
+const K=['open','preg'], TAG={open:'OPEN',preg:'PREG ~60d'};
+function renderSheet(){
+  const show=$('cmp').checked?K:[cur];
+  $('sheet').innerHTML=ROWS.map((r,i)=>`<div class="row" id="r${i}"><div class="rn">${r[0]}</div>`+show.map(k=>{const d=r[K.indexOf(k)+1];
+    return `<div class="cs ${k}"><span class="tag">${TAG[k]}</span><b class="code">${d.c}</b><span class="say">Say: ${d.s}</span><button class="sp" data-s="${i}-${k}" title="Read aloud" aria-label="Read aloud">🔊</button></div>`}).join('')+'</div>');
+  hiRow();
+}
+const diaSVG=p=>`<svg viewBox="0 0 200 150" role="img" aria-label="${p?'Pregnant':'Open'} tract, dorsal view">
+<path d="M22 125C4 70 30 18 72 16M178 125C196 70 170 18 128 16M58 142Q100 152 142 142" fill="none" stroke="#e8e2d0" stroke-width="9" stroke-linecap="round"/>
+<rect x="90" y="${p?88:96}" width="20" height="30" rx="6" fill="#c0386a"/><rect x="88" y="${p?66:74}" width="24" height="24" rx="9" fill="#ec4899"/>
+<path d="M92 76C80 56 54 60 54 76C54 92 72 90 70 78" fill="none" stroke="#f0a1c0" stroke-width="9" stroke-linecap="round"/>
+${p?'<path d="M110 72C128 42 168 42 168 76C168 104 138 108 126 92" fill="none" stroke="#e879a8" stroke-width="24" stroke-linecap="round" opacity=".6"/><ellipse cx="150" cy="74" rx="10" ry="7" fill="#f5b8a8"/><circle cx="161" cy="70" r="5" fill="#f5b8a8"/>':'<path d="M108 76C120 56 146 60 146 76C146 92 128 90 130 78" fill="none" stroke="#f0a1c0" stroke-width="9" stroke-linecap="round"/>'}
+<circle cx="46" cy="98" r="${p?6:7}" fill="${p?'#f4c45e':'#bae6fd'}" stroke="#7dd3fc"/>
+<circle cx="${p?170:152}" cy="102" r="${p?10:7}" fill="${p?'#f0b429':'#c99a5b'}"/></svg>`;
+function renderDia(){
+  $('dia').innerHTML=[['open','1. Non-pregnant (open)','Symmetrical coiled horns, empty lumen, freely retractable cervix on the pelvic floor'],['preg','2. Pregnant (~60 days)','Asymmetrical right gravid horn, fluid-filled, fetal membrane slip (+), persistent CL3']]
+   .map(d=>`<div class="${d[0]===cur?'on':''}"><b>${d[1]}</b>${diaSVG(d[0]==='preg')}${d[2]}</div>`).join('');
+}
+const TTS=!!window.speechSynthesis; let soundOn=TTS, talking=false, narrTok=0, wd=0, extra=0;
+const vrate=()=>Math.max(.5,Math.min(2,.95*speed));            /* voice speed follows the 0.5x / 1x / 1.6x selector */
+const clean=t=>t.replace(/[“”]/g,'').replace(/(\d)\s*–\s*(\d)/g,'$1 to $2').replace(/–/g,', ').replace(/~/g,'about ').replace(/&/g,'and');
+function say(t,onDone){
+  const parts=(clean(t).match(/[^.!?]+[.!?]*/g)||[]).map(p=>p.trim()).filter(Boolean);
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p); u.lang='en-IN'; u.rate=vrate();
+    if(i===parts.length-1&&onDone){u.onend=onDone; u.onerror=onDone} speechSynthesis.speak(u)});
+}
+function stopNarr(){narrTok++; talking=false; clearTimeout(wd); if(TTS)speechSynthesis.cancel()}
+function speak(t){if(!TTS)return; stopNarr(); say(t)}
+function narrate(i){
+  if(!TTS||!soundOn||i<0)return; stopNarr();
+  const tok=narrTok, txt=ROWS[S[i].row][K.indexOf(cur)+1].s;   /* only the case-sheet "Say" sentence of this step */
+  talking=true; say(txt,()=>{if(tok===narrTok)talking=false});
+  wd=setTimeout(()=>{if(tok===narrTok)talking=false}, txt.split(/\s+/).length/(2.2*vrate())*1000+4000);   /* safety: never get stuck */
+}
+$('sheet').onclick=e=>{
+  const b=e.target.closest&&e.target.closest('.sp'); if(b){const [i,k]=b.dataset.s.split('-'); speak(ROWS[+i][K.indexOf(k)+1].s); return}
+  const r=e.target.closest&&e.target.closest('.row'); if(r)r.classList.toggle('rev');
+};
+$('cmp').onchange=renderSheet; $('prac').onchange=e=>$('sheet').classList.toggle('prac',e.target.checked);
+
+/* ---------- Procedure timeline ---------- */
+const SEG=4.5, MOVE=2.6, HL=1.05;
+const S=[
+ {t:'1. Prepare',d:'Wear a full-length sleeve and lubricate it. Shape the hand into a cone: fingers together, thumb tucked in. Note the history first.',a:'anus',p:0,y:0,c:0,row:0},
+ {t:'2. Enter the rectum',d:'Pass the cone-shaped hand slowly through the anal sphincter. Wait for the sphincter and peristaltic waves to relax before advancing.',a:'inn',p:-3,y:0,c:0,row:0},
+ {t:'3. Evacuate feces',d:'Cup the hand and draw the feces out so the rectal floor is clear. Avoid letting air balloon the rectum.',a:'mid',p:-8,y:0,c:.55,row:0},
+ {t:'4. Find the cervix',d:'Press the fingertips down on the floor and feel for the cervix: firm, cartilaginous, “turkey neck”, 3–4 rings. Note its position (pelvic or at the brim) and whether it is movable.',a:'cervix',p:-38,y:0,c:.45,h:'cervix',row:1},
+ {t:'5. Uterine body',d:'Follow the cervix cranially to the uterine body and the horn bifurcation. Hook the intercornual ligament to test retraction and tone.',a:'body',p:-34,y:0,c:.55,h:'body',row:2},
+ {t:'6. Right horn',d:'Slide along the right horn. Compare size with the left; feel for fluid fluctuation, a thin wall, the amniotic vesicle and the double-wall membrane slip.',a:'rhorn',p:-35,y:-28,c:.5,h:'rhorn',row:3},
+ {t:'7. Right ovary',d:'Follow the horn tip to the ovary. Hold it gently between thumb and fingers: note follicles and the corpus luteum stage. Never squeeze hard.',a:'rovary',p:-40,y:-38,c:.75,h:'rovary',row:4},
+ {t:'8. Left horn',d:'Return to the bifurcation and repeat on the left side, comparing symmetry, tone and content.',a:'lhorn',p:-35,y:28,c:.5,h:'lhorn',row:2},
+ {t:'9. Left ovary',d:'Follow the left horn to the left ovary and assess it the same way.',a:'lovary',p:-40,y:38,c:.75,h:'lovary',row:4},
+ {t:'10. Withdraw & diagnose',d:'Return the tract to its position, re-form the cone and withdraw slowly. Then state the diagnosis and advice.',a:'anus',p:0,y:0,c:0,row:5}
+];
+const TOTAL=S.length*SEG, D=Math.PI/180, ease=k=>k*k*k*(k*(6*k-15)+10), cl01=k=>Math.max(0,Math.min(1,k));
+const stepBox=$('steps'); S.forEach((s,i)=>{const b=document.createElement('button'); b.textContent=s.t; b.onclick=()=>{t=i*SEG+MOVE+.01; update()}; stepBox.appendChild(b)});
+
+let t=0, playing=false, speed=1, curStep=-1, last=performance.now();
+const pose={T:V(),p:0,y:0,c:0};
+function poseAt(time){
+  time=Math.max(0,time); const i=Math.min(Math.floor(time/SEG),S.length-1), u=time-i*SEG, b=S[i], a=S[Math.max(i-1,0)];
+  const k=i===0?1:ease(cl01(u/MOVE)), w=ease(cl01((u-MOVE)/.5)), ph=(u-MOVE+extra)*Math.PI*2;
+  pose.T.lerpVectors(A[a.a],A[b.a],k);
+  pose.p=(a.p+(b.p-a.p)*k)*D; pose.y=(a.y+(b.y-a.y)*k)*D+w*.08*Math.sin(ph*.5); pose.c=a.c+(b.c-a.c)*k+w*.1*Math.sin(ph*.9);
+  return i;
+}
+function hiRow(){
+  document.querySelectorAll('.row').forEach(r=>r.classList.remove('on'));
+  const r=curStep>=0&&$('r'+S[curStep].row); if(r&&r.classList){r.classList.add('on'); if($('p-sheet').classList.contains('on')&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}
+}
+function fillSay(){
+  if(curStep<0)return; const row=ROWS[S[curStep].row], d=row[K.indexOf(cur)+1];
+  $('saybox').innerHTML=`<div class="rn">Case sheet · ${row[0]}</div><b class="code">${d.c}</b><span class="say">Say: ${d.s}</span><button class="sp" id="sayb" aria-label="Read aloud">🔊</button>`;
+  $('sayb').onclick=()=>speak(d.s);
+}
+function update(){
+  const i=poseAt(t), cp=Math.cos(pose.p);
+  tmp.set(cp*Math.cos(pose.y),Math.sin(pose.p),-cp*Math.sin(pose.y));
+  hand.position.copy(pose.T).addScaledVector(tmp,-HL); hand.rotation.set(0,pose.y,pose.p); setCurl(Math.max(0,pose.c));
+  tmp.copy(hand.position).sub(SHOULDER); const L=tmp.length();
+  arm.position.copy(SHOULDER).addScaledVector(tmp,.5); arm.scale.set(1,L,1); arm.quaternion.setFromUnitVectors(UP,tmp.normalize());
+  const e=cl01((t-2*SEG)/SEG);
+  pellets.forEach(p=>{const x0=p.userData.x; p.position.set(x0-e*(x0+4.2),p.userData.y,p.userData.z); p.scale.setScalar(1-ease(cl01((e-.6)/.4))+.001)});
+  if(i!==curStep){
+    const pr=curStep>=0?S[curStep].row:-1; curStep=i; $('st').textContent=S[i].t; $('sd').textContent=S[i].d;
+    [...stepBox.children].forEach((b,j)=>b.classList.toggle('on',j===i)); fillSay(); hiRow(); extra=0; if(playing&&pr!==S[i].row)narrate(i);   /* steps that share one sheet row are read once */
+  }
+  $('scrub').value=Math.round(t/TOTAL*1000);
+}
+function glow(){
+  const h=S[curStep]&&S[curStep].h, now=performance.now(), pulse=.3+.2*Math.sin(now/180);
+  for(const k in ORG) ORG[k].forEach(o=>o.traverse(m=>{if(m.isMesh&&m.material.emissive){m.material.emissive.setHex(0xffb020); m.material.emissiveIntensity=k===h?pulse:0}}));
+  if(fet.visible)fet.scale.setScalar(1+.05*Math.max(0,Math.sin(now/55)));
+}
+
+/* ---------- Labels ---------- */
+const tv=V(), tv2=V(), LB=$('labels'); let lblOn=true;
+const LS=[['Anus',()=>tv.set(-3.4,1.15,0)],['Rectum',()=>tv.set(3.8,1.5,0)],['Vagina',()=>tv.set(-1.9,-.6,0)],['Bladder',()=>tv.set(-.9,-1.5,0)],
+ ['Cervix',()=>tv.copy(A.cervix).add(V(0,-.65,0))],['Uterine body',()=>tv.copy(A.body).add(V(0,-1.1,0))],['Right horn',()=>tv.copy(A.rhorn).add(V(.3,.5,.5))],['Left horn',()=>tv.copy(A.lhorn).add(V(.3,.5,-.4))],
+ ['Right ovary',()=>tv.copy(A.rovary).add(V(0,-.5,.2))],['Left ovary',()=>tv.copy(A.lovary).add(V(0,-.5,-.2))],['Pelvic brim',()=>tv.set(1,2.15,0)]]
+ .map(([txt,f])=>{const el=document.createElement('div'); el.className='lbl'; el.textContent=txt; LB.appendChild(el); return {el,f}});
+function labels(){
+  LS.forEach(l=>{l.f(); tv2.copy(tv).project(cam); const ok=lblOn&&tv2.z<1;
+    l.el.style.display=ok?'block':'none';
+    if(ok) l.el.style.transform=`translate(${(tv2.x*.5+.5)*innerWidth}px,${(-tv2.y*.5+.5)*innerHeight}px) translate(-50%,-110%)`});
+}
+
+/* ---------- Quiz ---------- */
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SC=[
+ {q:'Findings: Ut: P, Ret, Sym, Empty, Tone +  |  Slip: Negative  |  LO: N, F8. What is the diagnosis?',a:'Non-pregnant (open), normal cyclic tract',o:['Non-pregnant (open), normal cyclic tract','Pregnant ~60 days','Pregnant, reconfirm at 90 days']},
+ {q:'Findings: Cx: B, closed, pulled cranially  |  right horn fluid-filled, Slip +  |  RO: CL3. What is the diagnosis?',a:'Positive pregnancy (~60 days)',o:['Positive pregnancy (~60 days)','Non-pregnant (open)','Normal cyclic tract — NAD']},
+ {q:'In a pregnant cow, where is the persistent CL relative to the gravid horn?',a:'On the same side (ipsilateral)',o:['On the same side (ipsilateral)','On the opposite side','There is no CL']},
+ {q:'What advice follows an OPEN diagnosis on this sheet?',a:'Heat watch in 5–7 days for re-breeding/AI',o:['Heat watch in 5–7 days for re-breeding/AI','Reconfirm at 90 days','Handle gently and improve gestation nutrition']},
+ {q:'Which cervix finding suggests pregnancy?',a:'Closed, firm and pulled cranially to the brim',o:['Closed, firm and pulled cranially to the brim','Pelvic and freely movable on the floor','Soft, open and relaxed']}
+];
+const QZ=[...LEG.map(l=>({q:`What does “${l[0]}” stand for on the case sheet?`,a:l[1],pool:LEG.map(x=>x[1])})),...SC];
+let qs=0,qt=0,cq=null;
+function qNext(){
+  cq=QZ[Math.floor(Math.random()*QZ.length)];
+  const o=cq.o?shuf(cq.o.slice()):shuf([cq.a,...shuf(cq.pool.filter(x=>x!==cq.a)).slice(0,3)]);
+  $('qq').textContent=cq.q; $('qn').style.display='none';
+  $('qo').innerHTML=''; o.forEach(x=>{const b=document.createElement('button'); b.textContent=x; b.onclick=()=>{
+    if($('qo').dataset.done)return; $('qo').dataset.done=1; qt++; if(x===cq.a){qs++; b.classList.add('ok')} else {b.classList.add('no'); [...$('qo').children].forEach(c=>{if(c.textContent===cq.a)c.classList.add('ok')})}
+    $('qs').textContent=qs+' / '+qt; $('qn').style.display='inline-block'}; $('qo').appendChild(b)});
+  delete $('qo').dataset.done;
+}
+$('qn').onclick=qNext;
+
+/* ---------- Controls ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['step','sheet','quiz'].forEach(n=>$('p-'+n).classList.toggle('on',n===b.dataset.t)); if(b.dataset.t==='sheet')hiRow();
+});
+let goal=null; ctl.addEventListener('start',()=>goal=null);
+const VIEWS={side:[V(1.5,2.2,10.5),V(.3,.1,0)],top:[V(1.2,11,.4),V(.8,0,0)],rear:[V(-10,1.8,.2),V(0,.3,0)],close:[V(1.8,1.6,4.8),V(1.6,0,.3)]};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>goal=VIEWS[b.dataset.v]);
+function setPlay(p){playing=p; $('play').textContent=p?'⏸':'▶'; if(p)narrate(curStep); else stopNarr()}
+$('play').onclick=()=>{if(!playing&&t>=TOTAL-.01){t=0; update()} setPlay(!playing)};
+$('prev').onclick=()=>{t=Math.max(0,(Math.floor((t-.01)/SEG)-1)*SEG+MOVE+.01); update()};
+$('next').onclick=()=>{t=Math.min(TOTAL-.01,(Math.floor(t/SEG)+1)*SEG+MOVE+.01); update()};
+$('scrub').oninput=e=>{setPlay(false); t=e.target.value/1000*TOTAL; update()};
+$('spd').onchange=e=>{speed=+e.target.value; if(playing)narrate(curStep)};
+$('snd').onclick=()=>{soundOn=!soundOn; $('snd').textContent=soundOn?'🔊 Sound':'🔇 Muted'; $('snd').setAttribute('aria-pressed',soundOn); if(!soundOn)stopNarr(); else if(playing)narrate(curStep)};
+if(!TTS)$('snd').style.display='none';
+$('case').onchange=e=>setCase(e.target.value);
+$('l-skin').onchange=e=>skin.visible=e.target.checked;
+$('l-bone').onchange=e=>bones.visible=e.target.checked;
+$('l-rect').onchange=e=>{rect.visible=anus.visible=e.target.checked};
+$('l-lbl').onchange=e=>{lblOn=e.target.checked; LB.style.display=lblOn?'block':'none'};
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth,innerHeight)});
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.max(0,Math.min((now-last)/1000,.1)); last=now;
+  if(playing){
+    let nt=t+dt*speed;
+    if(soundOn&&talking){const b=(curStep+1)*SEG-.02; if(nt>b){nt=Math.max(t,b); extra+=dt*speed}}   /* hold at step end until the voice finishes */
+    t=nt; if(t>=TOTAL){t=TOTAL-.001; setPlay(false)}
+  }
+  update(); glow();
+  if(goal){cam.position.lerp(goal[0],.08); ctl.target.lerp(goal[1],.08); if(cam.position.distanceTo(goal[0])<.02)goal=null}
+  ctl.update(); labels(); ren.render(scene,cam);
+}
+setCase('open'); update(); qNext(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
