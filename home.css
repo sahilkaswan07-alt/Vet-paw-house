@@ -499,7 +499,7 @@ html[data-theme="light"] .nav-menu { background: rgba(255,255,255,0.98); border-
 }
 .vk-section .sec-head p { color: var(--muted); font-size: .9rem; max-width: 560px; margin: 0 auto; }
 
-.vk-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.8rem; }
+.vk-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.8rem; }
 .vk-tab {
   font: inherit; color: var(--text); text-align: center; cursor: pointer;
   padding: 1.1rem .6rem;
@@ -555,6 +555,7 @@ html[data-theme="light"] .nav-menu { background: rgba(255,255,255,0.98); border-
 @media (max-width: 767px) {
   .vk-section { padding: 5rem 1.1rem 3rem; }
   .vk-tabs { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+  .vk-tab:last-child { grid-column: 1 / -1; }
   .vk-tab { padding: .9rem .4rem; }
 }
 @media (max-width: 480px) {
@@ -592,3 +593,52 @@ html[data-theme="light"] .vk-warn { border-color: rgba(178,62,62,0.45); }
 @media (max-width: 480px) { .vk-gallery { grid-template-columns: 1fr; } }
 html[data-theme="light"] .vk-gallery img { box-shadow: 0 2px 18px rgba(80,55,20,0.15); border-color: rgba(173,89,11,0.25); }
 html[data-theme="light"] .vk-empty { border-color: rgba(173,89,11,0.3); }
+
+
+/* ===================== VET KNOWLEDGE — ADMIN UPLOAD ===================== */
+.vk-item { position: relative; }
+.vk-del {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.6); background: rgba(178,62,62,.92); color: #fff;
+  font-size: 1.3rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.vk-admin-bar { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.vk-add {
+  font: inherit; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  padding: .7rem 1.3rem; border: none; border-radius: 60px;
+  background: linear-gradient(135deg, #f4a24d, #e07b7b); color: #0d0f14;
+}
+.vk-status { font-size: .8rem; color: var(--muted); }
+
+
+/* ===================== VET KNOWLEDGE — 3D STUDY PROJECTS ===================== */
+.sp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.sp-card {
+  position: relative; display: flex; flex-direction: column; gap: .5rem; cursor: pointer;
+  padding: 1.4rem 1.3rem;
+  background: rgba(19,21,28,0.78); border: 1px solid rgba(244,162,77,0.18); border-radius: 18px;
+  backdrop-filter: blur(14px); box-shadow: 0 2px 24px rgba(0,0,0,0.35);
+  transition: transform .2s, border-color .2s;
+}
+.sp-card:hover, .sp-card:focus-visible { transform: translateY(-3px); border-color: rgba(244,162,77,0.55); outline: none; }
+.sp-ico { font-size: 2rem; }
+.sp-name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.sp-go { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-top: auto; padding-top: .4rem; }
+.sp-form { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: 1.2rem; }
+.sp-form input[type=text] {
+  flex: 1 1 240px; padding: .7rem 1rem; border-radius: 12px; font: inherit; font-size: .88rem; outline: none;
+  background: rgba(13,15,20,0.7); border: 1px solid rgba(244,162,77,0.25); color: var(--text);
+}
+.sp-form input[type=text]:focus { border-color: var(--accent); }
+.sp-form input[type=file] { font-size: .8rem; color: var(--muted); max-width: 100%; }
+.sp-viewer { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; background: #0f131a; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sp-viewer.open { opacity: 1; pointer-events: all; }
+.sp-bar { display: flex; align-items: center; gap: .9rem; padding: .6rem .9rem; background: #13151c; border-bottom: 1px solid rgba(244,162,77,0.25); }
+.sp-bar button {
+  font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  padding: .5rem 1rem; border-radius: 40px; color: #f4a24d; background: rgba(244,162,77,0.1); border: 1px solid rgba(244,162,77,0.4);
+}
+.sp-bar span { color: #e8e2d5; font-size: .85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-viewer iframe { flex: 1; width: 100%; border: 0; background: #0f131a; }
+html[data-theme="light"] .sp-card { background: rgba(255,255,255,0.92); border-color: rgba(173,89,11,0.22); box-shadow: 0 2px 18px rgba(80,55,20,0.1); }
+html[data-theme="light"] .sp-form input[type=text] { background: #fff; border-color: rgba(0,0,0,0.25); }
