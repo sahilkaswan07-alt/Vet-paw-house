@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bovine Gynecology Palpation – Open vs Pregnant (~60 days)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
@@ -51,7 +51,47 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #scrub{flex:1;min-width:160px;accent-color:#38bdf8}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .lbl{position:absolute;left:0;top:0;font-size:.72rem;color:#f8fafc;background:rgba(15,23,42,.8);border:1px solid rgba(56,189,248,.45);border-radius:4px;padding:1px 6px;white-space:nowrap}
-@media(max-width:900px){#side{width:auto;right:12px;max-height:none}#steps,#side .hs{display:none}#cap{top:auto;bottom:76px;left:12px;right:12px;width:auto;max-height:42vh}#bar{bottom:8px}}
+#bar .b1,#bar .b2{display:contents}
+.tg input{width:18px;height:18px;flex:none}
+details.ly>summary{list-style:none;cursor:pointer}details.ly>summary::-webkit-details-marker{display:none}
+details.ly>summary h3{display:inline-block;margin:10px 0 6px}
+details.ly>summary h3::after{content:" ▾";}
+#stage canvas{display:block;touch-action:none}
+/* ---- Tablet / phone: 3D view on top, controls scroll underneath ---- */
+@media(max-width:900px){
+  html,body{height:auto;min-height:100%}
+  body{overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+    padding:calc(var(--sh) + 8px) 8px calc(16px + env(safe-area-inset-bottom,0px));--sh:42vh;--sh:42dvh}
+  #stage,#labels{position:fixed;left:0;right:0;top:0;bottom:auto;height:var(--sh)}
+  #stage{border-bottom:1px solid rgba(100,150,255,.25)}
+  .panel{position:static;width:auto;max-height:none;overflow:visible;backdrop-filter:none;background:rgba(18,24,36,.97)}
+  #side,#cap{width:auto;max-height:none;top:auto;left:auto;right:auto}
+  #steps,#side .hs{display:none}
+  #side .sub{display:none}
+  h1{font-size:.95rem}
+  #bar{order:-1;position:sticky;top:var(--sh);z-index:20;transform:none;left:auto;bottom:auto;width:auto;
+    display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px}
+  #bar .b1,#bar .b2{display:flex;gap:6px;align-items:center}
+  #bar .b2{flex-wrap:wrap}
+  #bar .b2 button[data-v]{flex:1 1 0;padding:6px 4px;font-size:.76rem;min-width:0}
+  #bar .b2 select{width:auto}
+  #bar .b1 button{width:44px;flex:none}
+  #scrub{min-width:0;width:100%;height:28px}
+  button,select{min-height:40px}
+  #side{order:1}#cap{order:2}
+  #side .lay{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  .tg{min-height:34px;margin-bottom:0}
+  #qo button{padding:10px}
+  .lbl{font-size:.6rem;padding:0 4px}
+}
+@media(max-width:480px){
+  body{--sh:38vh;--sh:38dvh}
+  .dia{grid-template-columns:1fr 1fr;gap:6px}
+  #sd,.say{font-size:.88rem}
+}
+@media(max-width:900px) and (orientation:landscape){
+  body{--sh:70vh;--sh:70dvh}
+}
 </style>
 </head>
 <body>
@@ -62,11 +102,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <p class="sub">Cow &amp; buffalo gynecology · cutaway side view. Drag to orbit.</p>
   <h3>Case</h3>
   <select id="case"><option value="open">1. Non-pregnant (open) tract</option><option value="preg">2. Pregnant (~60 days)</option></select>
-  <h3>Layers</h3>
+  <details class="ly" id="ly" open><summary><h3>Layers</h3></summary>
+  <div class="lay">
   <label class="tg"><input type="checkbox" id="l-skin" checked> Body outline</label>
   <label class="tg"><input type="checkbox" id="l-bone" checked> Pelvis &amp; spine</label>
   <label class="tg"><input type="checkbox" id="l-rect" checked> Rectal wall</label>
   <label class="tg"><input type="checkbox" id="l-lbl" checked> Labels</label>
+  </div></details>
   <h3 class="hs">Procedure steps</h3>
   <div id="steps"></div>
 </aside>
@@ -96,11 +138,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </section>
 
 <div id="bar" class="panel">
-  <button id="prev" title="Previous step">⏮</button><button id="play" title="Play / pause">▶</button><button id="next" title="Next step">⏭</button>
-  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
-  <select id="spd" style="width:auto"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option></select>
+  <div class="b1"><button id="prev" title="Previous step">⏮</button><button id="play" title="Play / pause">▶</button><button id="next" title="Next step">⏭</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"></div>
+  <div class="b2"><select id="spd" style="width:auto"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option></select>
   <button id="snd" title="Narration on / off" aria-pressed="true">🔊 Sound</button>
-  <button data-v="side">Side</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="close">Close-up</button>
+  <button data-v="side">Side</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="close">Close-up</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -108,8 +150,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script>
 const $=id=>document.getElementById(id), V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f131a);
-const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100); cam.position.set(1.5,2.2,10.5);
-const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(innerWidth,innerHeight); $('stage').appendChild(ren.domElement);
+const stageEl=$('stage'), SZ=()=>({w:stageEl.clientWidth||innerWidth,h:stageEl.clientHeight||innerHeight});
+const cam=new THREE.PerspectiveCamera(42,SZ().w/SZ().h,.1,100); cam.position.set(1.5,2.2,10.5);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(SZ().w,SZ().h); $('stage').appendChild(ren.domElement);
 const ctl=new THREE.OrbitControls(cam,ren.domElement); ctl.enableDamping=true; ctl.target.set(.3,.1,0); ctl.minDistance=3; ctl.maxDistance=25;
 scene.add(new THREE.HemisphereLight(0xdde8ff,0x222233,.95));
 const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(4,8,6); scene.add(dl);
@@ -336,9 +379,10 @@ const LS=[['Anus',()=>tv.set(-3.4,1.15,0)],['Rectum',()=>tv.set(3.8,1.5,0)],['Va
  ['Right ovary',()=>tv.copy(A.rovary).add(V(0,-.5,.2))],['Left ovary',()=>tv.copy(A.lovary).add(V(0,-.5,-.2))],['Pelvic brim',()=>tv.set(1,2.15,0)]]
  .map(([txt,f])=>{const el=document.createElement('div'); el.className='lbl'; el.textContent=txt; LB.appendChild(el); return {el,f}});
 function labels(){
+  const SZ_=SZ();
   LS.forEach(l=>{l.f(); tv2.copy(tv).project(cam); const ok=lblOn&&tv2.z<1;
     l.el.style.display=ok?'block':'none';
-    if(ok) l.el.style.transform=`translate(${(tv2.x*.5+.5)*innerWidth}px,${(-tv2.y*.5+.5)*innerHeight}px) translate(-50%,-110%)`});
+    if(ok) l.el.style.transform=`translate(${(tv2.x*.5+.5)*SZ_.w}px,${(-tv2.y*.5+.5)*SZ_.h}px) translate(-50%,-110%)`});
 }
 
 /* ---------- Quiz ---------- */
@@ -384,7 +428,18 @@ $('l-skin').onchange=e=>skin.visible=e.target.checked;
 $('l-bone').onchange=e=>bones.visible=e.target.checked;
 $('l-rect').onchange=e=>{rect.visible=anus.visible=e.target.checked};
 $('l-lbl').onchange=e=>{lblOn=e.target.checked; LB.style.display=lblOn?'block':'none'};
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth,innerHeight)});
+/* keep the whole animal in frame on narrow / portrait screens by widening the vertical FOV */
+function fit(){
+  const {w,h}=SZ(), a=w/h, MIN=1.55;
+  cam.aspect=a; cam.fov=a>=MIN?42:Math.min(85,2*Math.atan(Math.tan(21*Math.PI/180)*MIN/a)*180/Math.PI);
+  cam.updateProjectionMatrix(); ren.setSize(w,h);
+}
+const mq=matchMedia('(max-width:900px)');
+function layoutMode(){ const d=$('ly'); if(d&&mq.matches&&!d.dataset.touched){d.open=false} else if(d&&!mq.matches){d.open=true} fit() }
+$('ly').addEventListener('toggle',()=>{});
+$('ly').querySelector('summary').addEventListener('click',()=>$('ly').dataset.touched=1);
+addEventListener('resize',layoutMode); addEventListener('orientationchange',()=>setTimeout(layoutMode,200));
+layoutMode();
 
 function frame(now){
   requestAnimationFrame(frame);
