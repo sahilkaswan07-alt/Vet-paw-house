@@ -8,6 +8,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="home.css">
   <script src="theme.js"></script>
+  <style>
+    .vk-section [hidden]{display:none !important}
+    .vk-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;max-width:760px;margin:0 auto}
+    .vk-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;font:inherit;color:inherit;text-align:center;cursor:pointer;
+      background:rgba(128,128,128,.08);border:1px solid rgba(128,128,128,.3);border-radius:18px}
+    .vk-choice:hover{border-color:#f4a24d}
+    .vk-choice:focus-visible,.vk-back:focus-visible{outline:3px solid #f4a24d;outline-offset:2px}
+    .vk-choice .ico{font-size:44px}
+    .vk-choice strong{font-size:1.25rem}
+    .vk-choice small{opacity:.75;font-size:.9rem}
+    .vk-back{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid rgba(128,128,128,.4);border-radius:999px;padding:8px 18px;margin-bottom:18px}
+    #vkStudy .vk-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:700px){#vkStudy .vk-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
 </head>
 <body>
 
@@ -32,12 +46,19 @@
       <h1>Vet Knowledge</h1>
     </div>
 
+    <div class="vk-home" id="vkHome">
+      <button type="button" class="vk-choice" data-open="surgery"><span class="ico">📚</span><strong>Study Material Gallery</strong><small>Surgery, Medicine, Gynaecology and General Pet Care</small></button>
+      <button type="button" class="vk-choice" data-open="study3d"><span class="ico">🧊</span><strong>3D Study Project</strong><small>Interactive 3D case studies</small></button>
+    </div>
+
+    <button type="button" class="vk-back" id="vkBack" hidden>← Back</button>
+
+    <div id="vkStudy" hidden>
     <div class="vk-tabs" role="tablist">
       <button class="vk-tab" role="tab" data-target="surgery" aria-selected="true"><span class="vk-ico">🩺</span><span class="vk-name">Vet Surgery</span></button>
       <button class="vk-tab" role="tab" data-target="medicine" aria-selected="false"><span class="vk-ico">💊</span><span class="vk-name">Vet Medicine</span></button>
       <button class="vk-tab" role="tab" data-target="gynaecology" aria-selected="false"><span class="vk-ico">🐕</span><span class="vk-name">Vet Gynaecology</span></button>
       <button class="vk-tab" role="tab" data-target="care" aria-selected="false"><span class="vk-ico">🐾</span><span class="vk-name">General Pet Care</span></button>
-      <button class="vk-tab" role="tab" data-target="study3d" aria-selected="false"><span class="vk-ico">🧊</span><span class="vk-name">3D Study Project</span></button>
     </div>
 
     <div class="vk-panel show" id="surgery" role="tabpanel"><div class="vk-gallery" data-gallery="surgery"></div></div>
@@ -47,6 +68,7 @@
     <div class="vk-panel" id="gynaecology" role="tabpanel"><div class="vk-gallery" data-gallery="gynaecology"></div></div>
 
     <div class="vk-panel" id="care" role="tabpanel"><div class="vk-gallery" data-gallery="care"></div></div>
+    </div>
 
     <div class="vk-panel" id="study3d" role="tabpanel"><div class="sp-list" id="spList"></div></div>
 
@@ -96,19 +118,118 @@
     addEventListener('resize', () => { if (innerWidth > 767) setOpen(false); });
   })();
 
-  /* ===== 4-PORTION TABS (supports links like vet-knowledge.html#gynaecology) ===== */
+  /* ===== START SCREEN + 4-PORTION TABS (links like vetknowledge.html#gynaecology still work) ===== */
   (function () {
     const tabs = document.querySelectorAll('.vk-tab'), panels = document.querySelectorAll('.vk-panel');
+    const home = document.getElementById('vkHome'), study = document.getElementById('vkStudy'), back = document.getElementById('vkBack');
+    const four = ['surgery', 'medicine', 'gynaecology', 'care'];
     function show(id){
-      if (!document.getElementById(id)) id = 'surgery';
+      const inStudy = four.includes(id), in3d = id === 'study3d';
+      home.hidden = inStudy || in3d;
+      back.hidden = !home.hidden;
+      study.hidden = !inStudy;
       tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.target === id)));
       panels.forEach(p => p.classList.toggle('show', p.id === id));
     }
-    tabs.forEach(t => t.addEventListener('click', () => { show(t.dataset.target); history.replaceState(null,'','#'+t.dataset.target); }));
-    show(location.hash.slice(1) || 'surgery');
+    const current = () => location.hash.slice(1);
+    // opening a screen adds a history step, so the phone's back button works too
+    document.querySelectorAll('.vk-choice').forEach(c => c.addEventListener('click', () => {
+      history.pushState({vk:true}, '', '#' + c.dataset.open); show(c.dataset.open);
+    }));
+    tabs.forEach(t => t.addEventListener('click', () => {
+      history.replaceState(history.state, '', '#' + t.dataset.target); show(t.dataset.target);
+    }));
+    back.addEventListener('click', () => {
+      if (history.state && history.state.vk) history.back();
+      else { history.replaceState(null, '', location.pathname + location.search); show(''); }
+    });
+    addEventListener('popstate', () => show(current()));
+    addEventListener('hashchange', () => show(current()));
+    show(current());
   })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<script>
+  /* =====================================================================
+     3D STUDY PROJECTS
+     Upload a file to GitHub, next to this page, named  study-Project name.html
+     It appears in the list by itself. The repository must be public.
+     ===================================================================== */
+  (function () {
+    // Only needed if your site has its own domain: write "username/repository" here.
+    let REPO = "";
+    const BRANCH = "main";
+
+    let folder = "";
+    if (!REPO && location.hostname.endsWith(".github.io")) {
+      const parts = location.pathname.split("/").slice(1, -1);
+      REPO = location.hostname.split(".")[0] + "/" + (parts.shift() || location.hostname);
+      folder = parts.join("/");
+    }
+    const BUILT_IN = [{ title: "Bovine per rectal examination and comparison case study", file: "3d.html" }];
+    const CACHE = "vkProjects";
+    let projects = [];
+    try { projects = JSON.parse(localStorage.getItem(CACHE)) || []; } catch (e) {}
+
+    const spList = document.getElementById("spList"), panel = document.getElementById("study3d");
+    const viewer = document.getElementById("spViewer"), frame = document.getElementById("spFrame"), spTitle = document.getElementById("spTitle");
+
+    function closeProject() {
+      viewer.classList.remove("open"); viewer.setAttribute("aria-hidden", "true");
+      frame.src = "about:blank"; document.body.style.overflow = "";
+    }
+    function openProject(p) {
+      spTitle.textContent = p.title; frame.src = p.file;
+      viewer.classList.add("open"); viewer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    document.getElementById("spBack").addEventListener("click", closeProject);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && viewer.classList.contains("open")) closeProject(); });
+
+    function renderProjects() {
+      spList.innerHTML = "";
+      BUILT_IN.concat(projects).forEach(p => {
+        const card = document.createElement("div"); card.className = "sp-card"; card.tabIndex = 0; card.setAttribute("role", "button");
+        [["sp-ico", "🧊"], ["sp-name", p.title], ["sp-go", "Open project →"]].forEach(([cls, text]) => {
+          const el = document.createElement("span"); el.className = cls; el.textContent = text; card.appendChild(el);
+        });
+        card.addEventListener("click", () => openProject(p));
+        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProject(p); } });
+        spList.appendChild(card);
+      });
+    }
+
+    async function loadProjects() {
+      if (!REPO) return;
+      try {
+        const res = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + folder + "?ref=" + BRANCH);
+        if (!res.ok) throw new Error("GitHub " + res.status);
+        projects = (await res.json()).filter(f => f.type === "file" && /^study-.+\.html?$/i.test(f.name)).map(f => ({
+          title: f.name.replace(/^study-|\.html?$/gi, "").replace(/-\d{13}$/, "").replace(/[-_]+/g, " ").trim(),
+          file: encodeURIComponent(f.name)
+        }));
+        try { localStorage.setItem(CACHE, JSON.stringify(projects)); } catch (e) {}
+        renderProjects();
+      } catch (err) { console.error("Projects load failed:", err); }
+    }
+
+    /* ---------- admin sees one button that opens GitHub's upload page ---------- */
+    addEventListener("vk-admin", () => {
+      panel.querySelectorAll(".sp-form").forEach(f => f.remove());
+      if (!window.vkIsAdmin || !REPO) return;
+      const form = document.createElement("div"); form.className = "sp-form";
+      const link = document.createElement("a"); link.className = "vk-add"; link.textContent = "＋ Upload project on GitHub";
+      link.href = "https://github.com/" + REPO + "/upload/" + BRANCH + (folder ? "/" + folder : "");
+      link.target = "_blank"; link.rel = "noopener";
+      const help = document.createElement("span"); help.className = "vk-status"; help.textContent = "Name the file like: study-Dog anatomy.html";
+      form.append(link, help);
+      panel.insertBefore(form, panel.firstChild);
+    });
+
+    renderProjects();
+    loadProjects();
+  })();
 </script>
 <script type="module">
   import { app } from "./firebase.js";
@@ -220,114 +341,6 @@
     });
   }
 
-  /* =====================================================================
-     3D STUDY PROJECTS
-     - Built-in project: 3d.html (keep that file next to this page)
-     - Projects the admin uploads are saved in Firestore:
-         studyProjects/{id}      -> { title, createdAt }
-         studyProjectFiles/{id}  -> { html }   (loaded only when a student opens it)
-     ===================================================================== */
-  const BUILT_IN = [
-    { id: "builtin-bovine", title: "Bovine per rectal examination and comparison case study", src: "3d.html" }
-  ];
-  let projects = [];                               // admin-uploaded: [{id, title}]
-  const spList = document.getElementById("spList");
-  const viewer = document.getElementById("spViewer"), frame = document.getElementById("spFrame"), spTitle = document.getElementById("spTitle");
-
-  function closeProject() {
-    viewer.classList.remove("open"); viewer.setAttribute("aria-hidden", "true");
-    frame.removeAttribute("srcdoc"); frame.src = "about:blank";
-    document.body.style.overflow = "";
-  }
-  function openViewer(title) {
-    spTitle.textContent = title;
-    viewer.classList.add("open"); viewer.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }
-  document.getElementById("spBack").addEventListener("click", closeProject);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && viewer.classList.contains("open")) closeProject(); });
-
-  async function openProject(p) {
-    if (p.src) { openViewer(p.title); frame.removeAttribute("srcdoc"); frame.src = p.src; return; }
-    try {
-      const snap = await getDoc(doc(db, "studyProjectFiles", p.id));
-      if (!snap.exists()) throw new Error("missing");
-      openViewer(p.title);
-      frame.removeAttribute("src"); frame.srcdoc = snap.data().html;
-    } catch (err) { console.error(err); alert("Couldn't open this project. Please try again."); }
-  }
-
-  function renderProjects() {
-    spList.innerHTML = "";
-    const all = BUILT_IN.concat(projects);
-    all.forEach(p => {
-      const card = document.createElement("div"); card.className = "sp-card"; card.tabIndex = 0; card.setAttribute("role", "button");
-      const ico = document.createElement("span"); ico.className = "sp-ico"; ico.textContent = "🧊";
-      const name = document.createElement("span"); name.className = "sp-name"; name.textContent = p.title;
-      const go = document.createElement("span"); go.className = "sp-go"; go.textContent = "Open project →";
-      card.append(ico, name, go);
-      card.addEventListener("click", () => openProject(p));
-      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProject(p); } });
-      if (isAdmin && !p.src) {
-        const del = document.createElement("button"); del.type = "button"; del.className = "vk-del"; del.setAttribute("aria-label", "Delete project"); del.textContent = "×";
-        del.addEventListener("click", async e => {
-          e.stopPropagation();
-          if (!confirm('Delete project "' + p.title + '"?')) return;
-          try {
-            const b = writeBatch(db);
-            b.delete(doc(db, "studyProjects", p.id)); b.delete(doc(db, "studyProjectFiles", p.id));
-            await b.commit();
-            projects = projects.filter(x => x.id !== p.id); renderProjects();
-          } catch (err) { console.error(err); alert("Couldn't delete. Check your Firestore rules."); }
-        });
-        card.appendChild(del);
-      }
-      spList.appendChild(card);
-    });
-  }
-
-  async function loadProjects() {
-    try {
-      const snap = await getDocs(query(collection(db, "studyProjects"), orderBy("createdAt", "asc")));
-      projects = snap.docs.map(d => ({ id: d.id, title: d.data().title }));
-    } catch (err) { console.error("Projects load failed:", err); projects = []; }
-    renderProjects();
-  }
-
-  /* admin-only "add project" form (never created for visitors) */
-  function addProjectForm() {
-    const panel = document.getElementById("study3d");
-    if (panel.querySelector(".sp-form")) return;
-    const form = document.createElement("div"); form.className = "sp-form";
-    const nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.placeholder = "Project name (students will see this)"; nameIn.maxLength = 120;
-    const fileIn = document.createElement("input"); fileIn.type = "file"; fileIn.accept = ".html,.htm,text/html";
-    const btn = document.createElement("button"); btn.type = "button"; btn.className = "vk-add"; btn.textContent = "＋ Add project";
-    const status = document.createElement("span"); status.className = "vk-status";
-    btn.addEventListener("click", async () => {
-      const title = nameIn.value.trim(), f = fileIn.files[0];
-      if (!title) { status.textContent = "Enter a project name."; return; }
-      if (!f) { status.textContent = "Choose an .html file."; return; }
-      if (f.size > 900000) { status.textContent = "File is too large (max about 900 KB)."; return; }
-      btn.disabled = true; status.textContent = "Uploading...";
-      try {
-        const html = await f.text();
-        const ref = doc(collection(db, "studyProjects"));
-        const b = writeBatch(db);
-        b.set(ref, { title, createdAt: serverTimestamp() });
-        b.set(doc(db, "studyProjectFiles", ref.id), { html });
-        await b.commit();
-        projects.push({ id: ref.id, title }); renderProjects();
-        nameIn.value = ""; fileIn.value = ""; status.textContent = "Project added";
-        setTimeout(() => { status.textContent = ""; }, 3000);
-      } catch (err) {
-        console.error(err); status.textContent = "Couldn't upload. Check you're signed in as admin and your Firestore rules.";
-      }
-      btn.disabled = false;
-    });
-    form.append(nameIn, fileIn, btn, status);
-    panel.insertBefore(form, panel.firstChild);
-  }
-
   /* ---------- who is viewing? ---------- */
   onAuthStateChanged(auth, async user => {
     isAdmin = false;
@@ -335,13 +348,13 @@
       try { const u = await getDoc(doc(db, "users", user.uid)); isAdmin = u.exists() && u.data().role === "admin"; }
       catch (err) { console.error(err); }
     }
-    if (isAdmin) { addAdminBars(); addProjectForm(); }
-    else document.querySelectorAll(".vk-admin-bar, .sp-form").forEach(b => b.remove());
-    render(); renderProjects();
+    if (isAdmin) addAdminBars();
+    else document.querySelectorAll(".vk-admin-bar").forEach(b => b.remove());
+    render();
+    window.vkIsAdmin = isAdmin; dispatchEvent(new Event("vk-admin"));
   });
 
   load();
-  loadProjects();
 </script>
 </body>
 </html>
