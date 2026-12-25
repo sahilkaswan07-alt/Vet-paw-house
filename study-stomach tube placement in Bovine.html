@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VetCore – Cow Stomach Tubing 3D: Confirm First, Then Pour</title>
+<meta name="claude:search" content="An interactive 3D Holstein cow with a cutaway neck and chest. A glowing stomach tube passes the mouth speculum, travels down the oesophagus into the rumen, or is misrouted into the windpipe and lungs. Five placement checks gate the pour. Includes voice narration. Similar to a veterinary anatomy explainer video.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,system-ui,sans-serif}
+body{background:#0f172a;color:#f8fafc;display:flex;height:100vh;height:100dvh;overflow:hidden}
+#cc{flex:1;position:relative;min-width:0;min-height:320px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#4a6285 0%,#1c2740 60%,#0f1626 100%)}
+#cc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#err{display:none;position:absolute;inset:0;z-index:20;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0f172a;color:#fecaca;font-size:.95rem;line-height:1.5}
+#badge{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:auto;width:max-content;max-width:calc(100% - 16px);background:rgba(15,23,42,.7);border:1px solid #334155;padding:4px 5px;border-radius:8px;backdrop-filter:blur(6px);z-index:6}
+#badge h1{font-size:.62rem;line-height:1.2;color:#38bdf8;width:0;min-width:100%}
+#badge p{font-size:.55rem;color:#94a3b8;margin:1px 0 3px;width:0;min-width:100%}
+.vb{display:flex;gap:3px;flex-wrap:nowrap;align-items:center}
+.vb button{flex:none;padding:2px 5px;font-size:.58rem;min-height:20px;border-radius:5px;white-space:nowrap}
+.tg{display:flex;gap:4px;align-items:center;font-size:.58rem;color:#cbd5e1;cursor:pointer;margin:0;white-space:nowrap}
+.tg input{width:11px;height:11px;margin:0}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.lbl{position:absolute;left:0;top:0;font-size:.72rem;color:#0f172a;background:rgba(248,250,252,.94);border-radius:5px;padding:2px 7px;white-space:nowrap;font-weight:600}
+#panel{width:400px;background:#1e293b;border-left:1px solid #334155;padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:13px;opacity:.55;transition:border-color .3s}
+.card.active,.card.success,.card.danger{opacity:1}
+.card.active{border-color:#38bdf8}.card.success{border-color:#22c55e}.card.danger{border-color:#ef4444;background:rgba(127,29,29,.25)}
+.ct{font-size:.84rem;text-transform:uppercase;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:6px}
+.cd{font-size:.85rem;color:#cbd5e1;line-height:1.4;margin-bottom:9px}
+label{font-size:.82rem;color:#94a3b8;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:#38bdf8;min-height:28px}
+.bg{display:flex;gap:10px;margin-top:8px}
+button{flex:1;padding:10px 12px;border:none;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;font-size:.85rem;color:#fff;min-height:40px;background:#334155}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.bp{background:#0284c7}.bd{background:#dc2626}.bs{background:#16a34a}.bo{background:transparent;border:1px solid #475569;color:#e2e8f0}
+:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;background:#1e293b;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:.85rem;color:#e2e8f0}
+.ci input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:#22c55e}
+#sb{padding:12px;border-radius:10px;font-size:.88rem;font-weight:600;text-align:center;background:#334155;position:sticky;top:0;z-index:2}
+#sb.red{background:#991b1b;border:1px solid #ef4444;color:#fecaca}#sb.green{background:#14532d;border:1px solid #22c55e;color:#bbf7d0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+#panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* ---- phones & small tablets (portrait): 3D view on top, controls scroll below ---- */
+@media(max-width:900px){
+ body{flex-direction:column;overflow:hidden;height:100vh;height:100dvh}
+ #cc{flex:none;width:100%;height:46vh;height:46dvh;min-height:240px}
+ #panel{flex:1;min-height:0;width:auto;border-left:0;border-top:1px solid #334155;padding:12px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left));gap:10px}
+ #badge{top:auto;bottom:6px;left:6px;right:auto;width:max-content;max-width:calc(100% - 12px);padding:3px 4px;border-radius:8px}
+ #badge h1,#badge p{display:none}
+ .vb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+ .vb::-webkit-scrollbar{display:none}
+ .vb button,.tg{flex:none;white-space:nowrap}
+ .vb button{min-height:28px;padding:3px 7px;font-size:.64rem}
+ .tg{min-height:28px;font-size:.64rem;padding:0 2px}
+ .tg input{width:16px;height:16px}
+ .lbl{font-size:.62rem;padding:1px 5px}
+ .bg button,#b-pour{min-height:46px;font-size:.9rem}
+ .ci{padding:12px;font-size:.9rem}
+ .ci input{width:22px;height:22px}
+ .card{padding:12px}
+ #sb{font-size:.86rem;padding:10px 12px}
+}
+/* ---- landscape phones / short windows: view left, controls right ---- */
+@media(max-height:520px){
+ body{flex-direction:row;overflow:hidden;height:100vh;height:100dvh}
+ #cc{flex:1;width:auto;height:auto;min-height:0}
+ #panel{flex:none;width:min(340px,46vw);border-top:0;border-left:1px solid #334155;padding:10px 12px;padding-right:max(12px,env(safe-area-inset-right))}
+ #badge{top:8px;bottom:auto;left:max(8px,env(safe-area-inset-left));right:auto}
+ #badge h1,#badge p{display:none}
+ .vb{flex-wrap:nowrap;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cc">
+  <div id="badge">
+    <h1>Stomach tubing in cattle: confirm first, then pour</h1>
+    <p>Drag to rotate, scroll to zoom.</p>
+    <div class="vb">
+      <button class="bo" data-v="side">Side</button><button class="bo" data-v="head">Head</button><button class="bo" data-v="neck">Neck</button><button class="bo" data-v="rumen">Rumen</button>
+      <label class="tg"><input type="checkbox" id="win" checked> Cutaway</label>
+      <button class="bo" id="snd" aria-pressed="true">🔊</button>
+    </div>
+  </div>
+  <div id="labels"></div>
+  <div id="err"></div>
+</div>
+
+<div id="panel">
+  <div id="sb" aria-live="polite"></div>
+  <div class="card active" id="c1">
+    <div class="ct">1. Measure &amp; protect</div>
+    <div class="cd">Measure from the mouth to the last rib (yellow tape) and mark that length on the tube. Then place the mouth speculum so the cow cannot bite the tube.</div>
+    <label class="ci"><input type="checkbox" id="chk-m"> Measured mouth to last rib and marked the tube</label>
+    <div class="bg"><button class="bp" id="b-spec">Place speculum</button></div>
+  </div>
+  <div class="card" id="c2">
+    <div class="ct">2. Let her swallow, advance the tube</div>
+    <div class="cd">Pass the tube as the cow swallows. Choose what the tube does, then advance it until the cyan mark reaches the speculum.</div>
+    <div class="bg"><button class="bp" id="b-eso" disabled>Swallow → oesophagus</button><button class="bd" id="b-tra" disabled>Misroute → windpipe</button></div>
+    <label for="sl" style="margin-top:12px">Insertion depth: <b id="dv">0</b> of 160 cm</label>
+    <input type="range" id="sl" min="0" max="160" value="0" disabled>
+    <div class="bg"><button class="bo" id="b-reset">Withdraw / reset</button></div>
+  </div>
+  <div class="card" id="c3">
+    <div class="ct">3. Confirm first (5 checks)</div>
+    <div class="cd">Available only when the tube is at the mark in the oesophagus.</div>
+    <label class="ci"><input type="checkbox" class="ck" disabled> Feel 2 tubes in the left neck: the tube beside the windpipe</label>
+    <label class="ci"><input type="checkbox" class="ck" disabled> No breath or air moves through the tube end</label>
+    <label class="ci"><input type="checkbox" class="ck" disabled> Rumen smell at the tube end</label>
+    <label class="ci"><input type="checkbox" class="ck" disabled> Gurgling on the left flank when air is blown in</label>
+    <label class="ci"><input type="checkbox" class="ck" disabled> A second person confirms the position</label>
+  </div>
+  <div class="card" id="c4">
+    <div class="ct">4. Then pour</div>
+    <button class="bs" id="b-pour" disabled style="width:100%">Complete the checks first</button>
+  </div>
+</div>
+
+<script>
+function showErr(m){var e=document.getElementById('err');if(e){e.style.display='flex';e.innerHTML='<div><b>3D view could not start</b><br>'+m+'</div>'}}
+window.addEventListener('error',function(ev){if(!window.__started)showErr(String(ev.message||'Unknown error')+'<br>Check your internet connection and reload.')});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* Built-in fallback controls if the OrbitControls file fails to load */
+if(window.THREE&&!THREE.OrbitControls){
+THREE.OrbitControls=function(cam,el){
+  var s=this,L={},pts=new Map(),dx=0,dy=0,zm=1,sp=new THREE.Spherical();
+  s.target=new THREE.Vector3();s.enableDamping=false;s.minDistance=1;s.maxDistance=100;s.maxPolarAngle=Math.PI;
+  s.addEventListener=function(t,f){(L[t]=L[t]||[]).push(f)};
+  function emit(t){(L[t]||[]).forEach(function(f){f()})}
+  el.style.touchAction='none';
+  el.addEventListener('pointerdown',function(e){try{el.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});emit('start')});
+  el.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);if(!p)return;
+    if(pts.size===1){dx-=(e.clientX-p.x)*.006;dy-=(e.clientY-p.y)*.006}
+    else if(pts.size===2){var o=null;pts.forEach(function(v,k){if(k!==e.pointerId)o=v});var a=Math.hypot(p.x-o.x,p.y-o.y),b=Math.hypot(e.clientX-o.x,e.clientY-o.y);zm*=a/Math.max(b,1)}
+    p.x=e.clientX;p.y=e.clientY});
+  function up(e){pts.delete(e.pointerId)}
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',function(e){e.preventDefault();emit('start');zm*=e.deltaY>0?1.1:.9},{passive:false});
+  s.update=function(){
+    sp.setFromVector3(cam.position.clone().sub(s.target));
+    sp.theta+=dx;sp.phi=Math.max(.05,Math.min(s.maxPolarAngle,sp.phi+dy));
+    sp.radius=Math.max(s.minDistance,Math.min(s.maxDistance,sp.radius*zm));sp.makeSafe();
+    cam.position.copy(s.target).add(new THREE.Vector3().setFromSpherical(sp));cam.lookAt(s.target);
+    dx=dy=0;zm=1};
+};}
+</script>
+<script>
+if(!window.THREE){showErr('The 3D library (three.js) could not be downloaded. Check your internet connection and reload.');throw new Error('three.js missing')}
+window.__started=true;
+const $=id=>document.getElementById(id), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const cl01=k=>Math.max(0,Math.min(1,k)), ease=k=>k*k*(3-2*k);
+const box=$('cc'), SZ=()=>({w:box.clientWidth||innerWidth,h:box.clientHeight||innerHeight});
+
+/* ---------- Scene ---------- */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,SZ().w/SZ().h,.1,120); camera.position.set(-3,2.8,17);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.75:2)); renderer.setSize(SZ().w,SZ().h,false); box.insertBefore(renderer.domElement,box.firstChild);
+const controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.target.set(-2,.3,0); controls.minDistance=2.5; controls.maxDistance=60; controls.maxPolarAngle=Math.PI*.52;
+scene.add(new THREE.HemisphereLight(0xf0f5ff,0x55607a,1.25)); scene.add(new THREE.AmbientLight(0xffffff,.35));
+const dl=new THREE.DirectionalLight(0xffffff,1.0); dl.position.set(-4,10,12); scene.add(dl);
+const mat=(c,o=1,r=.5)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.03,transparent:o<1,opacity:o,side:o<1?THREE.DoubleSide:THREE.FrontSide,depthWrite:o>=1});
+const mesh=(g,m)=>new THREE.Mesh(g,m);
+const curve=a=>new THREE.CatmullRomCurve3(a.map(p=>V(...p)));
+const ell=(c,s,m,par)=>{const e=mesh(new THREE.SphereGeometry(1,32,24),m); e.position.set(...c); e.scale.set(...s); (par||scene).add(e); return e};
+const seg=(a,b,r1,r2,m,par)=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),o=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),20),m);
+  o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); (par||scene).add(o); return o};
+const tubeOf=(a,r,m)=>mesh(new THREE.TubeGeometry(curve(a),80,r,14,false),m);
+
+/* ---------- Holstein hide + cutaway window shader ---------- */
+function holstein(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=512; const g=c.getContext('2d');
+  g.fillStyle='#f3f3f0'; g.fillRect(0,0,1024,512); g.fillStyle='#15171b'; g.lineJoin='round'; let s=11;
+  const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<18;i++){const x=r()*1024,y=50+r()*400; g.beginPath();
+    for(let a=0;a<14;a++){const t=a/14*6.283,rr=(40+r()*60)*(a%3?1:1.35); g.lineTo(x+Math.cos(t)*rr*1.6,y+Math.sin(t)*rr)} g.closePath(); g.fill()}
+  const t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; return t;
+}
+const WIN={value:1}, HIDE=holstein();
+function skin(map,color){
+  const m=new THREE.MeshStandardMaterial({map,color,roughness:.75,side:THREE.DoubleSide});
+  m.onBeforeCompile=sh=>{sh.uniforms.uWin=WIN;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;\nuniform float uWin;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nvec3 q=(vW-vec3(-.8,.7,1.3))/vec3(4.4,2.4,1.1);\nvec3 q2=(vW-vec3(-5.0,1.9,.8))/vec3(1.1,.8,.7);\nvec2 nr=vW.xy-vec2(-3.0,1.62); vec2 q3=vec2(dot(nr,vec2(-.878,.479))/1.85,dot(nr,vec2(.479,.878))/1.05);\nif(uWin>.5&&(dot(q,q)<1.0||dot(q2,q2)<1.0||(dot(q3,q3)<1.0&&vW.z>-.05)))discard;');
+  }; return m;
+}
+const hideM=skin(HIDE,0xffffff), headM=skin(null,0x1a1c21);
+
+/* ---------- The cow: lofted body, jointed legs, detailed head (faces left; left side toward camera) ---------- */
+const cr=(a,t)=>{const n=a.length-1,f=Math.min(n-1e-6,Math.max(0,t*n)),i=Math.floor(f),u=f-i,p0=a[Math.max(i-1,0)],p1=a[i],p2=a[i+1],p3=a[Math.min(i+2,n)];return .5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u)};
+function loft(N,M,fn,m,par){
+  const pos=[],uv=[],idx=[];
+  for(let i=0;i<=N;i++){const t=i/N,{p,a,b,ra,rb}=fn(t);
+    for(let j=0;j<=M;j++){const th=j/M*Math.PI*2,c=Math.cos(th)*ra,s=Math.sin(th)*rb;
+      pos.push(p.x+a.x*c+b.x*s,p.y+a.y*c+b.y*s,p.z+a.z*c+b.z*s); uv.push(t,j/M)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const k=i*(M+1)+j; idx.push(k,k+M+1,k+1,k+1,k+M+1,k+M+2)}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const o=mesh(g,m); (par||scene).add(o); return o;
+}
+const UP=V(0,1,0), ZZ=V(0,0,1), cow=new THREE.Group(); scene.add(cow);
+const rim=new THREE.DirectionalLight(0x9db8ff,.45); rim.position.set(6,5,-10); scene.add(rim);
+const dm=(c,r=.8)=>{const m=mat(c,1,r); m.side=THREE.DoubleSide; return m};
+// barrel, rump and flank (cross-sections along the back)
+const BX=[-2.05,-1.7,-1,0,1.2,2.4,3.4,4.1,4.8,5.3,5.55,5.65], BC=[.7,.7,.55,.5,.45,.5,.65,.95,1,.95,.8,.7],
+      BY=[.15,1.1,1.5,1.62,1.65,1.6,1.45,1.3,1.1,.8,.4,.05], BZ=[.15,.95,1.25,1.38,1.42,1.4,1.3,1.28,1.05,.75,.35,.05];
+loft(70,32,t=>({p:V(cr(BX,t),cr(BC,t),0),a:UP,b:ZZ,ra:cr(BY,t),rb:cr(BZ,t)}),hideM,cow);
+ell([-1.3,.7,0],[1.1,1.4,1.1],hideM,cow);                                                 // chest / shoulder muscle
+[1,-1].forEach(k=>ell([4.1,2.2,k*.75],[.24,.17,.22],hideM,cow));                         // hip bones
+// neck
+const nc=curve([[-1.6,1.05,0],[-2.6,1.35,0],[-3.6,2,0],[-4.35,2.55,0]]), NA=[1.05,.9,.75,.6], NB=[1,.85,.68,.52];
+loft(40,28,t=>{const g=nc.getTangent(t); return{p:nc.getPoint(t),a:V(-g.y,g.x,0).normalize(),b:ZZ,ra:cr(NA,t),rb:cr(NB,t)}},hideM,cow);
+ell([-2.6,.35,0],[.9,.55,.55],hideM,cow);                                                 // dewlap
+// legs: shoulder, elbow/stifle, knee/hock, cannon, fetlock
+const legM=dm(0xefeeea,.85), hoofM=dm(0x25201c,.6);
+function leg(pts,R,z){const lc=curve(pts.map(p=>[p[0],p[1],z])); loft(32,14,t=>({p:lc.getPoint(t),a:V(1,0,0),b:ZZ,ra:cr(R,t),rb:cr(R,t)}),legM,cow);
+  const f=pts[pts.length-1]; [.075,-.075].forEach(o=>{const h=mesh(new THREE.CylinderGeometry(.095,.12,.22,12),hoofM); h.position.set(f[0],f[1]-.04,z+o); cow.add(h)})}
+[.78,-.78].forEach(z=>{
+  leg([[-1,-.1],[-.95,-1],[-1,-1.75],[-1,-2.7],[-.95,-2.93]],[.45,.3,.19,.12,.15],z);
+  leg([[3.9,-.1],[3.55,-.95],[4.15,-1.85],[4.05,-2.7],[4,-2.93]],[.6,.4,.2,.13,.15],z*.96);
+});
+const pink=dm(0xf1b3b8,.6);
+ell([3.5,-1.1,0],[.62,.42,.55],pink,cow); [[3.3,.2],[3.3,-.2],[3.75,.2],[3.75,-.2]].forEach(([x,z])=>seg([x,-1.3,z],[x,-1.68,z],.075,.05,pink,cow));   // udder
+const tl=curve([[5.45,1.7,0],[5.9,1.3,0],[5.95,.2,0],[5.9,-1,0],[5.85,-1.75,0]]), TR=[.14,.1,.07,.055,.05];
+loft(30,10,t=>({p:tl.getPoint(t),a:V(1,0,0),b:ZZ,ra:cr(TR,t),rb:cr(TR,t)}),hoofM,cow); ell([5.85,-2,0],[.15,.4,.15],hoofM,cow);   // tail
+
+// head (local forward is -x), lofted skull and muzzle
+const head=new THREE.Group(); head.position.set(-5,2.55,0); head.rotation.z=.42; cow.add(head);
+const HX=[.85,.45,-.1,-.6,-1.1,-1.5,-1.8,-1.95], HC=[0,.03,0,-.03,-.06,-.08,-.08,-.07], HY=[.34,.55,.5,.4,.32,.28,.26,.05], HZ=[.36,.52,.48,.4,.36,.36,.34,.06];
+loft(44,24,t=>({p:V(cr(HX,t),cr(HC,t),0),a:UP,b:ZZ,ra:cr(HY,t),rb:cr(HZ,t)}),headM,head);
+const nose=dm(0xd9a9a8,.5), dark=dm(0x0a0a0c,.6), cream=dm(0xf3ecd8,.5), tongue=dm(0xe58a95,.5);
+ell([-1.9,-.05,0],[.14,.22,.27],nose,head); [1,-1].forEach(k=>ell([-2,0,k*.12],[.05,.06,.05],dark,head));
+ell([-.5,.46,0],[.6,.06,.13],dm(0xf3f3f0,.6),head);                                       // white blaze
+ell([-.45,-.27,0],[.8,.2,.3],dm(0x8a3342,.6),head);                                       // oral cavity
+const pad=mesh(new THREE.BoxGeometry(.3,.05,.46),cream); pad.position.set(-1.5,-.38,0); head.add(pad);   // upper dental pad
+const jaw=new THREE.Group(); jaw.position.set(-.15,-.3,0); jaw.rotation.z=.4; head.add(jaw);
+const JX=[0,-.3,-.8,-1.3,-1.62], JC=[-.02,-.1,-.12,-.1,-.08], JY=[.15,.2,.17,.15,.04], JZ=[.22,.3,.27,.23,.06];
+loft(24,20,t=>({p:V(cr(JX,t),cr(JC,t),0),a:UP,b:ZZ,ra:cr(JY,t),rb:cr(JZ,t)}),headM,jaw);
+ell([-.8,.06,0],[.6,.07,.17],tongue,jaw);
+for(let i=0;i<6;i++){const z=mesh(new THREE.BoxGeometry(.07,.13,.055),cream); z.position.set(-1.52,.12,-.14+i*.056); jaw.add(z)}   // lower incisors
+const hornM=dm(0xe9dfc4,.5);
+[1,-1].forEach(k=>{
+  const e=ell([.45,.35,k*.6],[.42,.07,.24],headM,head); e.rotation.x=k*.45; const ei=ell([.43,.34,k*.58],[.3,.05,.17],pink,head); ei.rotation.x=k*.45;   // ears
+  ell([-.4,.2,k*.43],[.1,.1,.07],dm(0xffffff,.2),head); ell([-.45,.2,k*.5],[.05,.05,.03],dark,head); ell([-.3,.38,k*.35],[.2,.06,.15],headM,head);   // eye + brow
+  const hc=curve([[.25,.5,k*.35],[.3,.85,k*.6],[.15,1.2,k*.55],[-.1,1.4,k*.4]]), HR=[.1,.075,.05,.02];
+  loft(24,10,t=>({p:hc.getPoint(t),a:V(1,0,0),b:ZZ,ra:cr(HR,t),rb:cr(HR,t)}),hornM,head);   // horns
+});
+const halter=mesh(new THREE.TorusGeometry(.45,.035,8,24),dm(0x3b82f6,.5)); halter.rotation.y=Math.PI/2; halter.position.set(-1.05,-.1,0); halter.scale.set(1,.85,1.05); head.add(halter);
+// mouth speculum between the jaws
+const spec=new THREE.Group(); const sm=new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:.85,roughness:.2});
+const sr=mesh(new THREE.TorusGeometry(.3,.045,12,24),sm); sr.rotation.y=Math.PI/2; spec.add(sr);
+seg([0,.25,0],[.9,.6,.35],.03,.03,sm,spec); seg([0,.25,0],[.9,.55,-.35],.03,.03,sm,spec);
+spec.position.set(-5.97,1.41,0); spec.rotation.z=.42; spec.visible=false; scene.add(spec);
+// soft ground shadow
+{const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.55)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128);
+  const sh=mesh(new THREE.PlaneGeometry(16,6.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.set(-.4,-3,0); scene.add(sh)}
+
+/* ---------- Internal anatomy ---------- */
+const organs=new THREE.Group(); scene.add(organs);
+const ribM=mat(0xf0e6cc,1,.6); const ribs=[];
+for(let i=0;i<13;i++){const x=-.9+i*.375, s=Math.sqrt(1-Math.pow((x-1.4)/3.3,2))*.93;
+  const r=mesh(new THREE.TorusGeometry(1,.05,8,28,Math.PI),i===12?mat(0xfde68a,1,.4):ribM);
+  r.rotation.set(0,Math.PI/2,Math.PI); r.scale.set(1.25*s,3*s,1); r.position.set(x,.5+1.5*s,0); organs.add(r); ribs.push(r)}
+const rumM=mat(0xd9a08a,.72,.6);
+ell([2.1,.1,.4],[2.0,1.1,.85],rumM,organs);                                 // rumen
+ell([.05,-.35,.2],[.55,.55,.5],mat(0xe8b4a0,1,.6),organs);                 // reticulum
+ell([-.3,-.55,-.3],[.45,.45,.4],mat(0xb4838a,1,.6),organs);               // omasum
+ell([-.9,-.45,.05],[.4,.5,.4],mat(0xc0392b,1,.5),organs);                  // heart
+const lunM=mat(0xf0929c,.6,.5);
+const lungL=ell([-.75,.4,.5],[.9,1.1,.5],lunM,organs), lungR=ell([-.75,.4,-.5],[.9,1.1,.5],lunM,organs);
+const oesM=mat(0xf472b6,.62,.3), traM=mat(0x7dd3fc,.92,.35);
+const OES=[[-4.67,2.42,.1],[-3.6,2.15,.28],[-2.6,1.7,.3],[-1.6,1.15,.3],[-.7,.65,.28],[.3,.4,.3],[1.2,.0,.4],[1.9,-.45,.4]];
+const TRA=[[-4.56,2.2,0],[-3.6,1.6,0],[-2.6,1.1,0],[-1.6,.65,0],[-.9,.3,0],[-.4,0,0]];
+organs.add(tubeOf(OES.slice(0,6),.21,oesM));
+const trachea=tubeOf(TRA,.24,traM); organs.add(trachea);
+const tc=curve(TRA); for(let i=0;i<=20;i++){const p=tc.getPointAt(i/20), r=mesh(new THREE.TorusGeometry(.26,.04,8,16),mat(0xdbeafe,1,.4)); r.position.copy(p); r.lookAt(p.clone().add(tc.getTangentAt(i/20))); organs.add(r)}
+organs.add(tubeOf([[-.4,0,0],[-.75,.1,.5]],.13,traM),tubeOf([[-.4,0,0],[-.75,.1,-.5]],.13,traM));
+const fluid=ell([2.0,-.8,.35],[1.7,.01,.78],mat(0x4ade80,.65,.2),scene); fluid.visible=false;
+
+/* ---------- Stomach tube ---------- */
+const SEG=260, RAD=12, REACH=160;
+const TAIL=[[-9.1,0,0],[-7.98,.5,0],[-6.97,.96,0],[-5.97,1.41,0],[-5.3,1.85,.06]];
+const TRAP=[[-4.67,2.4,.05]].concat(TRA);
+const tubeM=new THREE.MeshStandardMaterial({color:0x7a0a0a,emissive:0x4a0000,emissiveIntensity:.35,roughness:.35});
+const PATHS={};
+[['eso',OES],['tra',TRAP]].forEach(([k,rest])=>{
+  const c=curve(TAIL.concat(rest)), L=c.getLength(); let best=0,bd=9;
+  for(let i=0;i<=400;i++){const d=c.getPointAt(i/400).distanceTo(V(-5.97,1.41,0)); if(d<bd){bd=d;best=i}}
+  const mouth=L*best/400, m=mesh(new THREE.TubeGeometry(c,SEG,.09,RAD,false),tubeM); m.visible=false; scene.add(m);
+  PATHS[k]={c,L,mouth,inside:L-mouth,m};
+});
+const tip=mesh(new THREE.SphereGeometry(.13,14,10),mat(0x8b0000,1,.3)), mark=mesh(new THREE.SphereGeometry(.17,12,8),mat(0x22d3ee,1,.3));
+mark.scale.set(.5,1,1); tip.visible=mark.visible=false; scene.add(tip,mark);
+const funnel=mesh(new THREE.ConeGeometry(.38,.7,18,1,true),new THREE.MeshStandardMaterial({color:0xe2e8f0,side:THREE.DoubleSide,roughness:.3})); funnel.visible=false; scene.add(funnel);
+const drops=[]; for(let i=0;i<14;i++){const d=mesh(new THREE.SphereGeometry(.08,8,6),mat(0x86efac,.95,.2)); d.visible=false; scene.add(d); drops.push(d)}
+
+/* measuring tape, mouth to last rib */
+const tape=new THREE.Group(), TM=mat(0xfacc15,1,.4);
+const tpts=[[-6.6,1.15,.5],[-4,1.9,1.0],[-1,1.6,1.5],[1.5,1.2,1.7],[3.6,.9,1.55]];
+tape.add(mesh(new THREE.TubeGeometry(curve(tpts),40,.045,8),TM));
+[tpts[0],tpts[4]].forEach(p=>{const s=mesh(new THREE.SphereGeometry(.12,10,8),TM); s.position.set(...p); tape.add(s)}); scene.add(tape);
+
+/* gloved hand, smell cloud, gurgle bubbles */
+const gl=mat(0x60a5fa,1,.4), hand=new THREE.Group();
+ell([0,0,0],[.26,.15,.2],gl,hand); ell([.22,-.03,.08],[.14,.06,.06],gl,hand); ell([.2,0,-.05],[.16,.07,.06],gl,hand); seg([0,0,0],[-1.3,-.7,.4],.14,.17,gl,hand);
+hand.visible=false; scene.add(hand);
+const smell=[],bub=[];
+for(let i=0;i<8;i++){const s=mesh(new THREE.SphereGeometry(.18,10,8),mat(0x84cc16,.35,.5)); s.visible=false; scene.add(s); smell.push(s)}
+for(let i=0;i<10;i++){const b=mesh(new THREE.SphereGeometry(.09,10,8),mat(0xfef3c7,.6,.2)); b.visible=false; scene.add(b); bub.push(b)}
+
+/* ---------- Protocol state & UI ---------- */
+const S={spec:false,path:null,depth:0,given:false,done:false,pourT:0,specK:0};
+const chks=[...document.querySelectorAll('.ck')], sb=$('sb'), sl=$('sl'), cards=[1,2,3,4].map(i=>$('c'+i));
+let lastMsg='', lastCard=-1, ready=false, soundOn=!!window.speechSynthesis;
+addEventListener('pointerdown',()=>{ready=true},{once:true,capture:true});   // browsers only allow speech after a tap
+function narrate(t){if(!ready||!soundOn||!window.speechSynthesis)return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/→/g,'to')); u.lang='en-IN'; u.rate=.95; speechSynthesis.speak(u)}
+$('snd').onclick=()=>{soundOn=!soundOn; $('snd').textContent=soundOn?'🔊':'🔇'; $('snd').setAttribute('aria-pressed',soundOn); if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel()};
+if(!window.speechSynthesis)$('snd').style.display='none';
+const atMark=()=>S.path==='eso'&&S.depth>=REACH-4;
+function refresh(){
+  const s1=$('chk-m').checked&&S.spec, tra=S.path==='tra', cough=tra&&S.depth>40, all=chks.every(c=>c.checked), mk=atMark();
+  $('b-spec').disabled=S.spec; $('chk-m').disabled=S.spec;
+  $('b-eso').disabled=!s1||S.given; $('b-tra').disabled=!s1||S.given; sl.disabled=!S.path||S.given;
+  chks.forEach(c=>c.disabled=!mk||S.given); $('b-pour').disabled=!(mk&&all)||S.given;
+  $('b-pour').textContent=S.done?'Fluid given':S.given?'Giving slowly…':(mk&&all)?'Pour fluid slowly':'Complete the checks first';
+  let m,cls='';
+  if(!s1)m='Step 1: measure to the last rib, mark the tube, then place the speculum.';
+  else if(!S.path)m='Step 2: let her swallow. Choose the pathway, then advance the tube.';
+  else if(cough){m='STOP: coughing. The tube is in the windpipe. Withdraw now and give nothing.';cls='red'}
+  else if(tra)m='The tube is passing the pharynx. Watch the cow closely.';
+  else if(S.done){m='Fluid given. Flush with a little water, kink the tube and withdraw.';cls='green'}
+  else if(S.given)m='Giving fluid slowly. Watch the cow.';
+  else if(mk&&all){m='All checks complete. Confirmed first: you may pour.';cls='green'}
+  else if(mk)m='The tube is at the mark. Complete all five checks.';
+  else m='Advancing through the oesophagus. Stop at any cough or resistance.';
+  sb.textContent=m; sb.className=cls;
+  cards[0].className='card '+(s1?'success':'active');
+  cards[1].className='card '+(cough?'danger':!s1?'':mk?'success':'active');
+  cards[2].className='card '+(all&&mk?'success':mk?'active':'');
+  cards[3].className='card '+(S.done?'success':(all&&mk)?'active':'');
+  if(m!==lastMsg&&!/^Advancing/.test(m)){lastMsg=m; narrate(m)}
+  let ai=cards.findIndex(c=>c.classList.contains('danger')); if(ai<0)ai=cards.findIndex(c=>c.classList.contains('active'));
+  if(ai>=0&&ai!==lastCard){lastCard=ai; if(matchMedia('(max-width:900px)').matches)cards[ai].scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+function setPath(k){S.path=k; S.depth=0; sl.value=0; $('dv').textContent=0; chks.forEach(c=>c.checked=false); for(const p in PATHS)PATHS[p].m.visible=p===k; refresh()}
+$('b-spec').onclick=()=>{if(!$('chk-m').checked){sb.textContent='Measure and mark the tube before placing the speculum.'; sb.className='red'; return} S.spec=true; spec.visible=true; refresh()};
+$('chk-m').onchange=refresh; $('b-eso').onclick=()=>setPath('eso'); $('b-tra').onclick=()=>setPath('tra');
+sl.oninput=()=>{S.depth=+sl.value; $('dv').textContent=S.depth; if(!atMark())chks.forEach(c=>c.checked=false); refresh()};
+chks.forEach(c=>c.onchange=refresh);
+$('b-pour').onclick=()=>{S.given=true; S.pourT=0; refresh()};
+$('b-reset').onclick=()=>{
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  Object.assign(S,{spec:false,path:null,depth:0,given:false,done:false,pourT:0,specK:0}); lastMsg='';
+  spec.visible=false; sl.value=0; $('dv').textContent=0; $('chk-m').checked=false; chks.forEach(c=>c.checked=false);
+  for(const p in PATHS)PATHS[p].m.visible=false; refresh();
+};
+$('win').onchange=e=>{WIN.value=e.target.checked?1:0};
+const VIEWS={};
+let goal=null, userMoved=false; controls.addEventListener('start',()=>{goal=null;userMoved=true});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{userMoved=true;goal=VIEWS[b.dataset.v]});
+
+/* ---------- Labels ---------- */
+const LB=$('labels'), tv=V();
+const LS=[['Mouth speculum',()=>tv.set(-6.0,2.0,0),()=>S.spec],['Oesophagus',()=>tv.set(-3.3,2.05,.3),()=>WIN.value],['Windpipe',()=>tv.set(-2.9,1.25,0),()=>WIN.value,1],['Rumen',()=>tv.set(2.1,1.6,.6),()=>WIN.value],['Lungs',()=>tv.set(-.8,1.8,.5),()=>WIN.value&&S.path==='tra'],['Last rib',()=>tv.set(3.6,2.5,0),()=>!S.path]]
+ .map(([t,f,vis,below])=>{const el=document.createElement('div'); el.className='lbl'; el.textContent=t; LB.appendChild(el); return {el,f,vis,below}});
+function labels(){const {w,h}=SZ(); LS.forEach(l=>{l.f(); const p=tv.clone().project(camera), ok=p.z<1&&l.vis(); l.el.style.display=ok?'block':'none'; if(ok)l.el.style.transform=`translate(${(p.x*.5+.5)*w}px,${(-p.y*.5+.5)*h}px) translate(-50%,${l.below?'20%':'-120%'})`})}
+
+/* ---------- Frame loop ---------- */
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min((now-last)/1000,.1); last=now, T=now/1000;
+  if(S.spec&&S.specK<1)S.specK=Math.min(1,S.specK+dt*1.6);
+  spec.position.set(-5.97-1.5*(1-ease(S.specK)),1.41-.7*(1-ease(S.specK)),0);
+  tape.visible=!(S.spec&&S.path);
+  const P=S.path&&PATHS[S.path], pulse=.3+.2*Math.sin(now/180);
+  funnel.visible=tip.visible=!!(P&&S.spec); hand.visible=false;
+  if(P&&S.spec){
+    const d=P.mouth+(S.depth/REACH)*P.inside, u=cl01(d/P.L);
+    P.m.geometry.setDrawRange(0,Math.max(0,Math.floor(u*SEG)*RAD*6));
+    tip.position.copy(P.c.getPointAt(Math.max(.001,u)));
+    const mu=(d-P.inside)/P.L; mark.visible=mu>.01; if(mark.visible)mark.position.copy(P.c.getPointAt(cl01(mu)));
+    funnel.position.copy(P.c.getPointAt(0)); funnel.quaternion.setFromUnitVectors(V(0,1,0),P.c.getTangentAt(0));
+    if(chks[3].checked){hand.visible=true; hand.position.set(2.6,.3,1.7)}
+    else if(chks[0].checked){hand.visible=true; hand.position.set(-3.1,1.7,1.0)}
+    else if(!S.given){hand.visible=true; hand.position.copy(P.c.getPointAt((P.mouth-1.2)/P.L)).add(V(0,0,.2))}
+  } else mark.visible=false;
+  const sm=chks[2].checked&&!S.given&&!S.done; smell.forEach((s,i)=>{s.visible=sm; if(sm){const p=(T*.4+i/8)%1; s.position.set(-6.9-p*.8,.9+p*1.1,(i%3-1)*.25); s.scale.setScalar(.5+p); s.material.opacity=.4*(1-p)}});
+  const gb=chks[3].checked; bub.forEach((b,i)=>{b.visible=gb; if(gb){const p=(T*.5+i/10)%1; b.position.set(1.4+(i%5)*.35,-.5+p*1.0,.4+((i*7)%3-1)*.25)}});
+  lunM.emissive.setHex(0xff3030); lunM.emissiveIntensity=(S.path==='tra'&&S.depth>40)?pulse*1.4:0;
+  oesM.emissive.setHex(0xffb020); oesM.emissiveIntensity=atMark()&&!S.given?pulse*.5:0;
+  if(S.given&&!S.done){
+    S.pourT+=dt; const e=cl01(S.pourT/7); fluid.visible=true; fluid.scale.y=.01+.55*e;
+    const E=PATHS.eso; drops.forEach((d,j)=>{d.visible=true; const p=(S.pourT*.5+j/drops.length)%1; d.position.copy(E.c.getPointAt(cl01((E.mouth+p*E.inside)/E.L)))});
+    if(S.pourT>=7){S.done=true; drops.forEach(d=>d.visible=false); refresh()}
+  }
+  if(!S.given&&!S.done)fluid.visible=false;
+  if(goal){camera.position.lerp(goal[0],.08); controls.target.lerp(goal[1],.08); if(camera.position.distanceTo(goal[0])<.02)goal=null}
+  controls.update(); labels(); renderer.render(scene,camera);
+}
+let T=0;
+function buildViews(){   // every view is sized from the screen shape, so it fits on phones and desktops alike
+  const {w,h}=SZ(), a=w/h, th=Math.tan(camera.fov*Math.PI/360), tw=th*a, narrow=a<1.25;
+  const mk=(tx,ty,hw,hh)=>{const d=Math.max(hw/tw,hh/th)*1.08; return [V(tx-.15*d,ty+.14*d,d),V(tx,ty,0)]};
+  VIEWS.side=mk(narrow?-1.2:-1.5,.2,narrow?7.4:8.4,4.6);
+  VIEWS.head=mk(-6.2,1.9,3.4,2.6);
+  VIEWS.neck=mk(-3.1,1.55,2.5,1.9);
+  VIEWS.rumen=mk(2,0,4.2,3.2);
+}
+function fit(){
+  const {w,h}=SZ(); camera.aspect=w/h; camera.fov=40; camera.updateProjectionMatrix(); renderer.setSize(w,h,false);
+  buildViews(); if(!userMoved){camera.position.copy(VIEWS.side[0]); controls.target.copy(VIEWS.side[1]); controls.update()}
+}
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,200));
+if(window.ResizeObserver)new ResizeObserver(fit).observe(box);
+const floor=mesh(new THREE.CircleGeometry(14,48),mat(0x34445f,1,.9)); floor.rotation.x=-Math.PI/2; floor.position.set(-2,-3.02,0); scene.add(floor);
+fit(); refresh(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
