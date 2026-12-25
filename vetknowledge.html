@@ -167,7 +167,9 @@
       REPO = location.hostname.split(".")[0] + "/" + (parts.shift() || location.hostname);
       folder = parts.join("/");
     }
-    const BUILT_IN = [{ title: "Bovine per rectal examination and comparison case study", file: "3d.html" }];
+    const BUILT_IN = [{ title: "Bovine per rectal examination and comparison case study", file: "3d.html" },
+      { title: "Medial patellar desmotomy (MPD) in Bovine", file: "mpd.html" },
+      { title: "Stomach tube placement in Bovine", file: "stomach-tube.html" }];
     const CACHE = "vkProjects";
     let projects = [];
     try { projects = JSON.parse(localStorage.getItem(CACHE)) || []; } catch (e) {}
@@ -189,7 +191,8 @@
 
     function renderProjects() {
       spList.innerHTML = "";
-      BUILT_IN.concat(projects).forEach(p => {
+      const key = t => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+      BUILT_IN.concat(projects.filter(p => !BUILT_IN.some(b => key(b.title) === key(p.title)))).forEach(p => {
         const card = document.createElement("div"); card.className = "sp-card"; card.tabIndex = 0; card.setAttribute("role", "button");
         [["sp-ico", "🧊"], ["sp-name", p.title], ["sp-go", "Open project →"]].forEach(([cls, text]) => {
           const el = document.createElement("span"); el.className = cls; el.textContent = text; card.appendChild(el);
