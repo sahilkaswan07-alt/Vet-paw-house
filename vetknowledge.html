@@ -10,7 +10,11 @@
   <script src="theme.js"></script>
   <style>
     .vk-section [hidden]{display:none !important}
-    .vk-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;max-width:760px;margin:0 auto}
+    .vk-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;max-width:980px;margin:0 auto}
+    a.sp-card{text-decoration:none;color:inherit}
+    .va-row{display:flex;flex-direction:column;gap:6px}
+    .va-row>.sp-card{flex:1}
+    .va-name{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;min-width:min(100%,280px)}
     .vk-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;font:inherit;color:inherit;text-align:center;cursor:pointer;
       background:rgba(128,128,128,.08);border:1px solid rgba(128,128,128,.3);border-radius:18px}
     .vk-choice:hover{border-color:#f4a24d}
@@ -49,6 +53,7 @@
     <div class="vk-home" id="vkHome">
       <button type="button" class="vk-choice" data-open="surgery"><span class="ico">📚</span><strong>Study Material Gallery</strong><small>Surgery, Medicine, Gynaecology and General Pet Care</small></button>
       <button type="button" class="vk-choice" data-open="study3d"><span class="ico">🧊</span><strong>3D Study Project</strong><small>Interactive 3D case studies</small></button>
+      <button type="button" class="vk-choice" data-open="articles"><span class="ico">📰</span><strong>Vet House Articles</strong><small>Pet health guides from our vets</small></button>
     </div>
 
     <button type="button" class="vk-back" id="vkBack" hidden>← Back</button>
@@ -71,6 +76,13 @@
     </div>
 
     <div class="vk-panel" id="study3d" role="tabpanel"><div class="sp-list" id="spList"></div></div>
+
+    <div class="vk-panel" id="articles" role="tabpanel">
+      <div id="vaAdmin"></div>
+      <div class="sp-list" id="vaList">
+        <div class="va-row" data-built-in><a class="sp-card" href="dogvaccinationarticle.html"><span class="sp-ico">📰</span><span class="sp-name">DOG VACCINATION GUIDE IN INDIA</span><span class="sp-go">Read article →</span></a></div>
+      </div>
+    </div>
 
   </section>
 
@@ -125,7 +137,7 @@
     const four = ['surgery', 'medicine', 'gynaecology', 'care'];
     function show(id){
       const inStudy = four.includes(id), in3d = id === 'study3d';
-      home.hidden = inStudy || in3d;
+      home.hidden = inStudy || in3d || id === 'articles';
       back.hidden = !home.hidden;
       study.hidden = !inStudy;
       tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.target === id)));
@@ -158,7 +170,7 @@
      ===================================================================== */
   (function () {
     // Only needed if your site has its own domain: write "username/repository" here.
-    let REPO = "";
+    let REPO = "sahilkaswan07-alt/Vet-paw-house";
     const BRANCH = "main";
 
     let folder = "";
@@ -199,16 +211,64 @@
         });
         card.addEventListener("click", () => openProject(p));
         card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProject(p); } });
-        spList.appendChild(card);
+        if (window.vkIsAdmin && REPO && projects.includes(p)) {
+          const row = document.createElement("div"); row.className = "va-row";
+          row.append(card, makeLink("vk-status", "Delete on GitHub", gh("delete", p.file), true));
+          spList.appendChild(row);
+        } else spList.appendChild(card);
       });
     }
+
+    /* ---------- Vet House Articles: files named  article-Article name.html ---------- */
+    const vaList = document.getElementById("vaList"), vaAdmin = document.getElementById("vaAdmin");
+    let articles = [];
+    try { articles = JSON.parse(localStorage.getItem("vkArticles")) || []; } catch (e) {}
+    const gh = (action, path) => "https://github.com/" + REPO + "/" + action + "/" + BRANCH + (folder ? "/" + folder : "") + (path ? "/" + path : "");
+    function makeLink(cls, text, href, newTab) {
+      const a = document.createElement("a"); a.className = cls; a.textContent = text; a.href = href;
+      if (newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      return a;
+    }
+    function renderArticles() {
+      vaList.querySelectorAll(".va-row:not([data-built-in])").forEach(r => r.remove());
+      articles.forEach(a => {
+        const row = document.createElement("div"); row.className = "va-row";
+        const card = makeLink("sp-card", "", a.file);
+        [["sp-ico", "📰"], ["sp-name", a.title], ["sp-go", "Read article →"]].forEach(([cls, text]) => {
+          const el = document.createElement("span"); el.className = cls; el.textContent = text; card.appendChild(el);
+        });
+        row.appendChild(card);
+        if (window.vkIsAdmin && REPO) row.appendChild(makeLink("vk-status", "Delete on GitHub", gh("delete", a.file), true));
+        vaList.appendChild(row);
+      });
+    }
+    addEventListener("vk-admin", () => {
+      vaAdmin.innerHTML = "";
+      renderArticles();
+      if (!window.vkIsAdmin) return;
+      const form = document.createElement("div"); form.className = "sp-form";
+      const help = document.createElement("span"); help.className = "vk-status";
+      help.textContent = REPO ? "Name the file like: article-Cat vaccination guide.html"
+        : "To add articles, write your GitHub username/repository in REPO inside vetknowledge.html.";
+      if (REPO) form.appendChild(makeLink("vk-add", "＋ Add article on GitHub", gh("upload"), true));
+      form.appendChild(help);
+      vaAdmin.appendChild(form);
+    });
+    renderArticles();
 
     async function loadProjects() {
       if (!REPO) return;
       try {
         const res = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + folder + "?ref=" + BRANCH);
         if (!res.ok) throw new Error("GitHub " + res.status);
-        projects = (await res.json()).filter(f => f.type === "file" && /^study-.+\.html?$/i.test(f.name)).map(f => ({
+        const files = await res.json();
+        articles = files.filter(f => f.type === "file" && /^article-.+\.html?$/i.test(f.name)).map(f => ({
+          title: f.name.replace(/^article-|\.html?$/gi, "").replace(/[-_]+/g, " ").trim(),
+          file: encodeURIComponent(f.name)
+        }));
+        try { localStorage.setItem("vkArticles", JSON.stringify(articles)); } catch (e) {}
+        renderArticles();
+        projects = files.filter(f => f.type === "file" && /^study-.+\.html?$/i.test(f.name)).map(f => ({
           title: f.name.replace(/^study-|\.html?$/gi, "").replace(/-\d{13}$/, "").replace(/[-_]+/g, " ").trim(),
           file: encodeURIComponent(f.name)
         }));
@@ -220,6 +280,7 @@
     /* ---------- admin sees one button that opens GitHub's upload page ---------- */
     addEventListener("vk-admin", () => {
       panel.querySelectorAll(".sp-form").forEach(f => f.remove());
+      renderProjects();
       if (!window.vkIsAdmin || !REPO) return;
       const form = document.createElement("div"); form.className = "sp-form";
       const link = document.createElement("a"); link.className = "vk-add"; link.textContent = "＋ Upload project on GitHub";
